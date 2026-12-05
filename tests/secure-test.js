@@ -501,6 +501,21 @@ const dry = (h) => (h.out.match(/\[DRYRUN\][^\n]*/g) || []);
   ck('잠금은 콘솔에 알린다', /5번 틀려/.test(H.out), H.out.slice(-120));
   await kill(H);
 
+  // ══ 저장소에 둔 배포본(tools/pc-shutdown)이 앱이 만드는 파일과 글자까지 같은가 ══
+  //  Cowork 가 이 파일을 고정 커밋 주소로 받아 간다 — 앱 템플릿을 고치고 여기를 안 맞추면 다른 판이 깔린다.
+  const dist = await p.evaluate(() => {
+    const u = document.getElementById('shutdown-url'), h = document.getElementById('shutdown-host');
+    const ou = u.value, oh = h.value;
+    u.value = 'https://pc.tail1234.ts.net/shutdown'; h.value = '127.0.0.1';
+    const r = { py: _shutdownScriptText(), bat: _shutdownBatText() };
+    u.value = ou; h.value = oh;
+    return r;
+  });
+  const distPy = fs.readFileSync(path.join(ROOT, 'tools/pc-shutdown/shutdown_server.py'), 'utf8');
+  const distBat = fs.readFileSync(path.join(ROOT, 'tools/pc-shutdown/pc_shutdown_helper.bat'), 'utf8');
+  ck('★ tools/pc-shutdown/shutdown_server.py = 앱이 만드는 기본 스크립트', distPy === dist.py, 'tools/pc-shutdown 을 앱 출력으로 다시 만드세요');
+  ck('★ tools/pc-shutdown/pc_shutdown_helper.bat = 앱이 만드는 bat (CRLF)', distBat === dist.bat && /\r\n/.test(distBat), 'tools/pc-shutdown 을 앱 출력으로 다시 만드세요');
+
   ck('콘솔 오류 없음', errs.length === 0, errs.slice(0, 3).join(' | '));
   await ctx.close(); await b.close();
   [comfy, ...proxies].forEach(x => { try { x.close(); } catch (e) {} });
