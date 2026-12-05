@@ -2251,32 +2251,35 @@
                 <button class="action-btn" onclick="document.getElementById('shutdown-modal').style.display='none'"><i class="fa-solid fa-xmark"></i> 닫기</button>
             </div>
             <div style="padding:18px 22px; overflow-y:auto; display:flex; flex-direction:column; gap:14px;">
-                <div style="font-size:12px; color:var(--text-dim); line-height:1.6;">브라우저만으로는 PC를 끌 수 없어, PC에서 <b>종료 도우미 스크립트</b>를 실행해 두면 이 버튼으로 끌 수 있어요. 파일을 받아 두기만 하면 안 되고 <b>실행</b>해야 합니다 — PC에 <b>“종료 도우미 v3 실행 중”</b> 창이 떠 있어야 해요.</div>
-                <div class="pl-net-warn" role="note">⚠ <b>ComfyUI와 종료 도우미를 인터넷에 직접 열지 마세요.</b> Tailscale 같은 사설망으로만 접속하세요. <span class="pl-net-sub">(PC 에서는 둘 다 127.0.0.1 에만 열고, 폰은 <code>tailscale serve</code> 로 들어옵니다 · <code>funnel</code> 금지)</span></div>
-                <div style="font-size:11.5px; color:var(--text-dim); line-height:1.7; background:var(--input-bg); border:1px solid var(--border-dim); border-radius:8px; padding:9px 12px;">
-                    <b style="color:var(--text-main);">주소는 어디서 여느냐에 따라 다릅니다</b><br>
-                    · 폰·다른 기기 (Tailscale) → <code style="font-family:var(--font-code);">https://&lt;PC이름&gt;.&lt;테일넷&gt;.ts.net:8443</code>
-                    <span style="opacity:.75">(PC 에서 1회: <code style="font-family:var(--font-code);">tailscale serve --bg --https=8443 8189</code> — 내 Tailscale 기기에서만 8189 로 넘겨 줍니다)</span><br>
-                    · PC에서 직접 → <code style="font-family:var(--font-code);">http://127.0.0.1:8189</code><br>
-                    <span style="opacity:.75">⚠ 도우미는 이제 이 PC 안(127.0.0.1)에서만 받아요 — 같은 와이파이의 <code style="font-family:var(--font-code);">192.168.x.x:8189</code> 로는 안 됩니다(일부러 막았어요).</span><br>
-                    <span style="opacity:.75">⚠ ComfyUI 주소를 그대로 넣으면 안 됩니다 — 다른 서버예요. 헷갈리면 <b>[연결 확인]</b>이 대신 찾아 줍니다.</span>
-                </div>
+                <div style="font-size:12px; color:var(--text-dim); line-height:1.6;">브라우저만으로는 PC를 끌 수 없어, PC에서 <b>종료 도우미</b>를 켜 두면 이 버튼으로 끌 수 있어요. 도우미는 <b>창 없이 조용히</b> 켜져 있어요(문제가 있으면 도우미 폴더의 <b>helper.log</b> 를 보세요).</div>
+                <div class="pl-net-warn" role="note">⚠ <b>ComfyUI와 종료 도우미를 인터넷에 직접 열지 마세요.</b> Tailscale 같은 사설망으로만 접속하세요. <span class="pl-net-sub">(PC 에서는 둘 다 127.0.0.1 에만 열고, 폰은 <code>tailscale serve</code> 로 들어옵니다 · <code>funnel</code>·포트포워딩 금지)</span></div>
                 <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:flex-end;">
-                    <div style="flex:1; min-width:200px;">
-                        <label style="font-size:11px; color:var(--text-dim); font-weight:700; display:block; margin-bottom:5px;">종료 도우미 주소</label>
-                        <input id="shutdown-url" type="text" placeholder="https://&lt;PC이름&gt;.&lt;테일넷&gt;.ts.net:8443" autocomplete="off" style="width:100%; background:var(--input-bg); border:1px solid var(--border-dim); border-radius:8px; padding:9px 12px; color:var(--text-main); font-family:var(--font-code); font-size:13px; outline:none;">
-                    </div>
                     <div style="flex:1; min-width:220px;">
-                        <label style="font-size:11px; color:var(--text-dim); font-weight:700; display:block; margin-bottom:5px;">토큰 (앱이 무작위로 만듦 · 24자 이상)</label>
-                        <div style="display:flex; gap:6px;">
-                            <input id="shutdown-token" type="password" autocomplete="off" spellcheck="false" placeholder="자동으로 만들어져요" style="flex:1; min-width:0; background:var(--input-bg); border:1px solid var(--border-dim); border-radius:8px; padding:9px 12px; color:var(--text-main); font-family:var(--font-code); font-size:13px; outline:none;">
-                            <button type="button" class="action-btn" style="min-width:40px; min-height:38px;" onclick="shutdownToggleTokenView()" title="토큰 보기/숨기기" aria-label="토큰 보기/숨기기">👁</button>
-                            <button type="button" class="action-btn" style="min-height:38px; white-space:nowrap;" onclick="shutdownNewToken()" title="새 무작위 토큰 — 만든 뒤 도우미 파일을 다시 받아야 해요">🔑 새 토큰</button>
-                        </div>
+                        <label style="font-size:11px; color:var(--text-dim); font-weight:700; display:block; margin-bottom:5px;">종료 도우미 주소 <span style="font-weight:600; opacity:.8;">— ComfyUI 와 같은 주소 + /shutdown</span></label>
+                        <input id="shutdown-url" type="text" placeholder="https://&lt;PC이름&gt;.&lt;테일넷&gt;.ts.net/shutdown" autocomplete="off" style="width:100%; background:var(--input-bg); border:1px solid var(--border-dim); border-radius:8px; padding:9px 12px; color:var(--text-main); font-family:var(--font-code); font-size:13px; outline:none;">
                     </div>
                 </div>
                 <div id="shutdown-url-warn" class="pl-net-pub" data-for="shutdown-url"></div>
+                <!-- PC와 연결 — 6자리 코드로 토큰을 받아 온다 -->
+                <div style="background:var(--input-bg); border:1px solid var(--border-dim); border-radius:10px; padding:12px 14px; display:flex; flex-direction:column; gap:8px;">
+                    <div style="font-size:12px; font-weight:800; color:var(--text-main);">🔗 PC와 연결 <span style="font-size:11px; font-weight:600; color:var(--text-dim);">— PC 앞에서 <code style="font-family:var(--font-code);">pc_shutdown_helper.bat --pair</code> 를 실행하면 6자리 코드가 나와요(10분 · 한 번만)</span></div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                        <input id="shutdown-pair-code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="one-time-code" placeholder="123456" aria-label="PC 연결 코드 6자리" style="width:130px; background:var(--bg-base); border:1px solid var(--border-dim); border-radius:8px; padding:9px 12px; color:var(--text-main); font-family:var(--font-code); font-size:18px; letter-spacing:3px; outline:none;">
+                        <button class="btn-add-db" style="border:none; padding:10px 18px; background:#0ea5e9;" onclick="shutdownPair()">🔗 PC와 연결</button>
+                    </div>
+                    <div style="font-size:11px; color:var(--text-dim); line-height:1.6;">폰을 바꿨거나 잃어버렸으면 PC 에서 <code style="font-family:var(--font-code);">pc_shutdown_helper.bat --reset-token</code> → 새 코드로 다시 연결하세요(예전 폰은 더 이상 못 꺼요).</div>
+                </div>
                 <div id="shutdown-token-note" class="pl-sd-note" style="display:none;"></div>
+                <details id="shutdown-token-adv" style="font-size:11.5px; color:var(--text-dim);">
+                    <summary style="cursor:pointer; font-weight:700;">직접 토큰 넣기(고급)</summary>
+                    <div style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
+                        <label style="font-size:11px; color:var(--text-dim); font-weight:700;">토큰 <span style="font-weight:600;">(도우미 폴더의 token.txt 내용)</span></label>
+                        <div style="display:flex; gap:6px;">
+                            <input id="shutdown-token" type="password" autocomplete="off" spellcheck="false" placeholder="token.txt 내용 붙여넣기" style="flex:1; min-width:0; background:var(--input-bg); border:1px solid var(--border-dim); border-radius:8px; padding:9px 12px; color:var(--text-main); font-family:var(--font-code); font-size:13px; outline:none;">
+                            <button type="button" class="action-btn" style="min-width:40px; min-height:38px;" onclick="shutdownToggleTokenView()" title="토큰 보기/숨기기" aria-label="토큰 보기/숨기기">👁</button>
+                        </div>
+                    </div>
+                </details>
                 <label style="display:flex; gap:7px; align-items:flex-start; font-size:11.5px; color:var(--text-dim); line-height:1.5; cursor:pointer;">
                     <input type="checkbox" id="shutdown-remember" onchange="shutdownSetRemember(this.checked)" style="margin-top:2px;">
                     <span><b style="color:var(--text-main);">이 기기에 토큰 기억</b> — 끄면 이번에만 쓰고 앱을 닫을 때 잊어요(브라우저 저장소에 남지 않음). 토큰은 백업 파일·HTML 저장에도 들어가지 않아요.</span>
@@ -2309,10 +2312,14 @@
                     </div>
                 </div>
                 <details style="background:var(--input-bg); border:1px solid var(--border-dim); border-radius:10px; padding:12px 14px;">
-                    <summary style="cursor:pointer; font-size:12px; font-weight:700; color:var(--text-main);"><i class="fa-solid fa-file-code"></i> 종료 도우미 스크립트 (PC에서 1회 실행)</summary>
+                    <summary style="cursor:pointer; font-size:12px; font-weight:700; color:var(--text-main);"><i class="fa-solid fa-file-code"></i> 종료 도우미 받기 · 설치 (PC에서 한 번)</summary>
                     <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
-                        <div style="font-size:11px; color:var(--text-dim); line-height:1.6;">위의 <b>토큰이 이미 반영된 파일</b>입니다 — <b>받아서 ComfyUI 폴더에 넣고 실행</b>하면 끝. 파일을 열어 고칠 필요 없습니다. (폰에서 보고 있다면 <b>복사</b>해서 PC로 옮기세요)<br>
-                        v3 보안판: <b>127.0.0.1 에만</b> 열고 · 토큰은 <b>머리글</b>로만 받고 · <b>프롬프트 랩 주소에서 온 요청만</b> 받고 · 토큰이 5번 틀리면 1분 막습니다. <b>예전(v2) 파일은 이걸로 꼭 바꾸세요.</b></div>
+                        <div style="font-size:11px; color:var(--text-dim); line-height:1.7;">
+                        ① <b>shutdown_server.py</b> 와 <b>pc_shutdown_helper.bat</b> 를 받아 <b>ComfyUI 폴더가 아닌 별도 폴더</b>(예: <code style="font-family:var(--font-code);">문서\pc-shutdown</code>)에 함께 넣으세요.<br>
+                        ② PC 앞에서 그 폴더의 명령 창으로 <code style="font-family:var(--font-code);">pc_shutdown_helper.bat --pair</code> 를 한 번 실행 → 나오는 <b>6자리 코드</b>를 폰의 위 <b>[PC와 연결]</b>에 입력.<br>
+                        ③ <code style="font-family:var(--font-code);">pc_shutdown_helper.bat</code>(인자 없이)의 <b>바로가기</b>를 직접 만들어 시작 프로그램(<code style="font-family:var(--font-code);">Win+R → shell:startup</code>)에 넣으세요 — 그다음부터는 <b>창 없이 조용히</b> 켜져서 손댈 일이 없어요(바로가기 속성 「실행: 최소화」로 두면 bat 창도 잠깐만 번쩍여요).<br>
+                        도우미는 켜질 때 <code style="font-family:var(--font-code);">tailscale serve --bg --set-path /shutdown http://localhost:8189</code> <b>하나만</b> 스스로 등록해요(ComfyUI 의 / 는 건드리지 않음). bat 은 <b>ComfyUI 를 켜지 않아요</b>.<br>
+                        v3 보안판: <b>127.0.0.1 에만</b> 열고 · 토큰은 PC 가 만들어 token.txt 에 두고(파일·앱에 안 들어감) · 머리글 <code style="font-family:var(--font-code);">X-Shutdown-Token</code> 으로만 받고 · 종료는 <b>POST 만</b> · <b>프롬프트 랩 주소에서 온 요청만</b> · 틀리면 <b>1초 쉬고 401</b>, 5번이면 1분 막습니다. <b>예전(v2) 파일은 꼭 지우세요.</b></div>
                         <label style="font-size:11px; color:var(--text-dim); font-weight:700;">도우미가 받을 곳
                             <select id="shutdown-host" onchange="shutdownSetHost(this.value)" style="margin-left:6px; background:var(--bg-base); border:1px solid var(--border-dim); border-radius:7px; padding:5px 8px; color:var(--text-main); font-size:12px;">
                                 <option value="127.0.0.1">127.0.0.1 — 이 PC 안에서만 (권장 · Tailscale serve 용)</option>
@@ -2324,10 +2331,10 @@
                         <div style="display:flex; gap:8px; flex-wrap:wrap;">
                             <button class="action-btn" onclick="downloadShutdownScript()" style="color:var(--accent-green); border-color:var(--accent-green);"><i class="fa-solid fa-download"></i> shutdown_server.py 받기</button>
                             <button class="action-btn" onclick="copyShutdownScript()"><i class="fa-solid fa-copy"></i> 복사</button>
-                            <button class="action-btn" onclick="downloadShutdownBat()" title="ComfyUI 와 도우미를 127.0.0.1 에만 띄우는 실행 파일"><i class="fa-solid fa-terminal"></i> 실행 bat 받기</button>
+                            <button class="action-btn" onclick="downloadShutdownBat()" title="도우미만 켜는 실행 파일 (ComfyUI 는 켜지 않음)"><i class="fa-solid fa-terminal"></i> pc_shutdown_helper.bat 받기</button>
                         </div>
-                        <div style="font-size:11px; color:var(--text-dim); line-height:1.6;">실행 bat 은 ComfyUI 를 listen 옵션 없이(127.0.0.1 에만) <code style="font-family:var(--font-code);">--enable-cors-header <span class="pl-cors-origin">https://intionma.github.io</span></code> 로 띄웁니다. 폰에서 쓰려면 PC 관리자 PowerShell 에서 1회:<br>
-                        <code style="font-family:var(--font-code);">tailscale serve --bg 8188</code> · <code style="font-family:var(--font-code);">tailscale serve --bg --https=8443 8189</code> <span style="opacity:.75">(⛔ <code style="font-family:var(--font-code);">tailscale funnel</code> 은 인터넷 공개라 쓰지 마세요)</span></div>
+                        <div style="font-size:11px; color:var(--text-dim); line-height:1.6;"><b>ComfyUI 는 자기 실행 파일로 따로</b> 켜요 — listen 옵션 없이(127.0.0.1 에만) <code style="font-family:var(--font-code);">--enable-cors-header <span class="pl-cors-origin">https://intionma.github.io</span></code> 로. 폰에서 쓰려면 ComfyUI 쪽은 PC 관리자 PowerShell 에서 1회 <code style="font-family:var(--font-code);">tailscale serve --bg 8188</code>. <span style="opacity:.75">(⛔ <code style="font-family:var(--font-code);">tailscale funnel</code>·공유기 포트포워딩은 인터넷 공개라 쓰지 마세요)</span><br>
+                        ComfyUI-Manager 는 <code style="font-family:var(--font-code);">config.ini</code> 의 <code style="font-family:var(--font-code);">network_mode</code> 를 <b>public 으로 두지 말고</b>, <code style="font-family:var(--font-code);">security_level</code> 은 <b>normal 이상</b>으로 두세요(모르는 노드 설치 금지 — 이번 공격의 입구였어요).</div>
                     </div>
                 </details>
             </div>
@@ -9410,7 +9417,7 @@
         //    일부러 안 담는 것(그림 데이터·그때뿐인 상태): comfy_img2img_src_v1 · mg_previews_v1 · pl_compare_v1(비교 도구의 768px 그림들) ·
         //    comfy_jobs_meta_v1 · shutdown_deadline_v1 · mobile_panel_idx · anima_lb_resume_v1 — tools/lint.js 가 이 목록과 대조한다.
         //    ★ shutdown_token_v1(PC 종료 도우미 토큰)은 **보안상** 안 담는다(v9.213.0) — 백업 파일은 드라이브·메신저로 옮겨 다닌다.
-        //      새 기기에서는 [PC 종료] 창이 새 토큰을 만들어 주고, 도우미 파일을 다시 받아 실행하면 된다.
+        //      토큰은 PC 의 token.txt(도우미가 처음 실행될 때 만든다)에서 온다 — 새 기기에서는 그 내용을 다시 붙여넣으면 된다.
         //  ★ 불러오기는 **내보낼 때 담는 키만** 받는다 (v9.204.0 감사).
         //    예전엔 백업 파일의 appPrefs 를 키 검사 없이 전부 써 넣어서, 누가 손본 백업 하나로 아무 설정이나
         //    바꿔 치울 수 있었다(예: 이름에 코드를 심은 Anima 설정). 내보내기는 원래 이 목록만 쓰므로 정상 백업은 그대로 들어온다.
@@ -12703,58 +12710,149 @@
 
         // ── PC 종료 도우미 ──
         const _SHUTDOWN_SCRIPT = `# shutdown_server.py — 프롬프트 랩 PC 종료 도우미 v3 (보안판)
-# 실행: python shutdown_server.py   (끄려는 PC에서)
-# 기능: 즉시 종료 / 타이머(예약) 종료 / 예약 취소 / 연결 확인(/ping)
+# 둘 곳: ComfyUI 폴더가 아닌 별도 폴더(예: 문서\\pc-shutdown)에 pc_shutdown_helper.bat 와 함께.
+#   pc_shutdown_helper.bat                (인자 없음) 창 없이 조용히 켜진다 — 시작 프로그램 바로가기는 이걸로
+#   pc_shutdown_helper.bat --pair         폰 연결 코드(6자리 · 10분 · 한 번만)를 보여 준다 — PC 앞에서 한 번
+#   pc_shutdown_helper.bat --reset-token  토큰을 새로 만든다(예전 폰은 더 이상 못 끈다) + 연결 코드
+# 기능: 즉시 종료 / 타이머(예약) 종료 / 예약 취소 / 상태 확인 / 폰 연결
+# 기록: 같은 폴더의 helper.log (토큰은 앞 4자만, 연결 코드는 남기지 않는다)
 #
 # ⚠ 보안 (v3 — 2026-12 보안 사고 뒤 다시 만들었다)
-#  · 기본으로 이 PC 안(127.0.0.1)에서만 받는다. 폰에서는 Tailscale 로 들어온다:
-#      tailscale serve --bg --https=8443 8189      (관리자 PowerShell, 1회)
-#    ⛔ tailscale funnel 은 쓰지 말 것 — 인터넷 전체에 공개된다.
-#  · 토큰은 주소(?token=)가 아니라 머리글(Authorization: Bearer …)로만 받는다.
-#  · 토큰이 비었거나 24자보다 짧으면 아예 켜지지 않는다.
-#    새 토큰: python -c "import secrets; print(secrets.token_urlsafe(24))"
-#  · 프롬프트 랩 주소(ALLOWED_ORIGINS)에서 온 브라우저 요청만 받는다.
-#  · 토큰이 5번 틀리면 60초 동안 막는다.
-import http.server, hmac, os, platform, subprocess, sys, threading, time
+#  · 이 PC 안(127.0.0.1)에서만 받는다. 폰은 Tailscale 로 들어온다 — 켜질 때 이것 하나만 등록한다:
+#      tailscale serve --bg --set-path /shutdown http://localhost:8189
+#    → 앱에 넣을 주소: https://<기기이름>.<tailnet>.ts.net/shutdown   (ComfyUI 의 / 는 건드리지 않는다)
+#    ⛔ tailscale funnel 은 쓰지 말 것 — 인터넷 전체에 공개된다. 포트포워딩도 금지.
+#  · 토큰은 처음 켜질 때 무작위로 만들어 token.txt 에 둔다(콘솔·기록엔 앞 4자만). 폰에는 6자리 연결 코드로 넘긴다.
+#    연결 창구는 --pair / --reset-token 으로 켰을 때만 10분 열린다(pair.json 에 코드의 해시만 둔다).
+#  · 토큰은 주소(?token=)가 아니라 머리글 X-Shutdown-Token 으로만 받는다. 비교는 hmac.compare_digest.
+#  · 종료·취소·연결은 POST 만. GET 은 살아 있는지 확인만 한다.
+#  · 프롬프트 랩 주소(ALLOWED_ORIGINS)에서 온 브라우저 요청만 받는다(CORS * 아님).
+#  · 토큰·코드가 틀리면 1초 쉬고 401. 5번 틀리면 60초 동안 전부 막는다(429).
+import hashlib, http.server, hmac, json, os, platform, secrets, shutil, socket, subprocess, sys, threading, time
 
-TOKEN = ""            # 앱이 만든 무작위 토큰이 여기에 들어간다 (비어 있으면 켜지지 않음)
 HOST  = "127.0.0.1"   # 바꾸지 마세요. "0.0.0.0" 은 모든 네트워크에 열린다 — 공인 IP·공유기 없는 PC면 인터넷 전체에 노출
 PORT  = 8189
 ALLOWED_ORIGINS = ["https://intionma.github.io"]   # 프롬프트 랩 주소 (끝에 / 없이)
+PATH_PREFIX = "/shutdown"   # tailscale serve --set-path /shutdown 으로 붙였을 때의 경로 (앞부분이 붙어 와도 / 떼어져 와도 된다)
 
-MAX_FAILS, FAIL_WINDOW, LOCK_SEC = 5, 60, 60
-MAX_DELAY = 86400                                  # 예약은 최대 24시간
-DRYRUN = os.environ.get("PL_SHUTDOWN_DRYRUN") == "1"   # 시험용 — 실제로 끄지 않고 글만 찍는다
+HERE = os.path.dirname(os.path.abspath(__file__))
+TOKEN_FILE = os.path.join(HERE, "token.txt")
+PAIR_FILE = os.path.join(HERE, "pair.json")        # 열린 연결 창구: 코드의 sha256 · 만료 시각 (코드 자체는 안 둔다)
+PAIRED_FILE = os.path.join(HERE, "paired.txt")     # 마지막으로 폰을 연결한 시각(비밀 없음)
+LOG_FILE = os.path.join(HERE, "helper.log")
+LOG_MAX = 200 * 1024
+MIN_TOKEN = 24
+PAIR_SEC = int(os.environ.get("PL_PAIR_TTL") or 600)   # 연결 코드는 10분 (시험용으로만 줄인다)
+MAX_FAILS, FAIL_WINDOW, LOCK_SEC, FAIL_DELAY = 5, 60, 60, 1.0
+MAX_DELAY = 86400                                   # 예약은 최대 24시간
+DRYRUN = os.environ.get("PL_SHUTDOWN_DRYRUN") == "1"   # 시험용 — 실제로 끄지 않고(serve 도 안 하고) 글만 남긴다
 IS_WIN = platform.system() == "Windows"
 VERSION = b"promptlab-shutdown v3"
+ARGS = sys.argv[1:]
+RESET = "--reset-token" in ARGS
+WANT_PAIR = RESET or "--pair" in ARGS
+_log_lock = threading.Lock()
+
+
+def _out(msg):
+    """콘솔에만 (pythonw 로 켜지면 콘솔이 없다 — 그때는 아무것도 안 한다)"""
+    try:
+        if sys.stdout is not None:
+            print(msg); sys.stdout.flush()
+    except Exception: pass
+
+
+def log(msg):
+    """콘솔 + helper.log. ⚠ 토큰 전체·연결 코드는 절대 여기로 보내지 않는다."""
+    _out(msg)
+    line = time.strftime("%Y-%m-%d %H:%M:%S ") + msg + "\\n"
+    with _log_lock:
+        try:
+            if os.path.exists(LOG_FILE) and os.path.getsize(LOG_FILE) > LOG_MAX:
+                with open(LOG_FILE, "rb") as f: f.seek(-LOG_MAX // 2, 2); tail = f.read()
+                with open(LOG_FILE, "wb") as f: f.write(b"...(trimmed)\\n" + tail[tail.find(b"\\n") + 1:])
+            with open(LOG_FILE, "a", encoding="utf-8") as f: f.write(line)
+        except Exception: pass
 
 
 def _bye(msg):
-    print(msg)
-    try: input("\\nEnter 를 누르면 창이 닫힙니다.")
-    except Exception: pass
+    log(msg)
     sys.exit(1)
 
 
-TOKEN = (TOKEN or "").strip()
-if len(TOKEN) < 24:
-    _bye("[X] 토큰이 비었거나 너무 짧습니다(24자 이상 필요). 앱의 [PC 종료] 창에서 파일을 다시 받아 주세요.\\n"
-         "    직접 만들려면: python -c \\"import secrets; print(secrets.token_urlsafe(24))\\"")
-TOKEN_B = TOKEN.encode("utf-8")
+def _write_secret(path, text):
+    """0600 으로 새로 쓰고 한 번에 바꿔 끼운다(읽는 쪽이 반쯤 쓴 파일을 보지 않게)"""
+    tmp = path + ".tmp"
+    try: os.remove(tmp)
+    except FileNotFoundError: pass
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f: f.write(text)
+    os.replace(tmp, path)
+
+
+def _read_token():
+    with open(TOKEN_FILE, "r", encoding="utf-8") as f: t = f.read().strip()
+    if len(t) < MIN_TOKEN or any(c.isspace() for c in t): raise ValueError("short")
+    return t
+
+
+def ensure_token():
+    if os.path.exists(TOKEN_FILE) and not RESET:
+        try: _read_token()
+        except Exception:
+            _bye("[X] token.txt 의 토큰이 비었거나 너무 짧습니다(%d자 이상 필요). pc_shutdown_helper.bat --reset-token 으로 새로 만드세요." % MIN_TOKEN)
+        return False
+    try: _write_secret(TOKEN_FILE, secrets.token_urlsafe(32) + "\\n")   # 43자
+    except Exception as e: _bye("[X] token.txt 를 만들 수 없습니다 (%s)." % e)
+    return True
+
+
+# ── 지금 토큰 — token.txt 가 바뀌면(--reset-token) 켜져 있는 도우미도 다음 요청부터 새 토큰을 쓴다 ──
+_tok = {"mtime": None, "value": b""}
+
+
+def current_token():
+    try:
+        m = os.stat(TOKEN_FILE).st_mtime_ns
+        if m != _tok["mtime"]:
+            _tok["value"] = _read_token().encode("utf-8"); _tok["mtime"] = m
+            log("[i] token.txt 를 읽었어요 — 토큰 %s…" % _tok["value"][:4].decode())
+    except Exception:
+        pass   # 읽다 실패하면 직전 토큰을 그대로 쓴다(바꿔 끼우는 순간 등)
+    return _tok["value"]
+
+
 ALLOWED = set(o.strip().rstrip("/") for o in ALLOWED_ORIGINS if o and o.strip())
+_lock = threading.Lock()
+_fails = []          # 최근 실패 시각들
+_locked_until = 0.0
+
+
+def _sha(code):
+    return hashlib.sha256(code.encode("utf-8")).hexdigest()
+
+
+def read_pair():
+    """열린 연결 창구 — 없거나 만료면 None"""
+    try:
+        with open(PAIR_FILE, "r", encoding="utf-8") as f: j = json.load(f)
+        if isinstance(j, dict) and not j.get("used") and float(j.get("expires_at", 0)) > time.time() and len(str(j.get("sha256", ""))) == 64:
+            return j
+    except Exception: pass
+    return None
 
 
 def _run(cmd):
     if DRYRUN:
-        print("[DRYRUN] " + " ".join(cmd)); sys.stdout.flush(); return
+        log("[DRYRUN] " + " ".join(cmd)); return
     try: subprocess.run(cmd, check=False)
-    except Exception as e: print("[!] 명령 실패:", e)
+    except Exception as e: log("[!] 명령 실패: %s" % e)
 
 
 def schedule_shutdown(delay_sec):
     delay_sec = max(0, min(MAX_DELAY, int(delay_sec)))
     if IS_WIN:
-        _run(["shutdown", "/a"])                     # 기존 예약 있으면 취소
+        _run(["shutdown", "/a"])                       # 기존 예약 있으면 취소
         _run(["shutdown", "/s", "/t", str(delay_sec)])
     else:
         mins = max(0, round(delay_sec / 60))
@@ -12765,9 +12863,31 @@ def cancel_shutdown():
     _run(["shutdown", "/a"] if IS_WIN else ["sudo", "shutdown", "-c"])
 
 
-_lock = threading.Lock()
-_fails = []          # 최근 실패 시각들
-_locked_until = 0.0
+def tailscale_serve():
+    """폰에서 들어올 길을 연다 — /shutdown 경로 하나만. ComfyUI 의 / 와 다른 설정은 건드리지 않는다."""
+    exe = shutil.which("tailscale")
+    if not exe and IS_WIN:
+        cand = r"C:\\Program Files\\Tailscale\\tailscale.exe"
+        if os.path.exists(cand): exe = cand
+    argv = [exe or "tailscale", "serve", "--bg", "--set-path", "/shutdown", "http://localhost:%d" % PORT]
+    if DRYRUN:
+        log("[DRYRUN-SERVE] " + json.dumps(["tailscale"] + argv[1:])); return
+    if not exe:
+        log("[!] tailscale 명령을 못 찾았어요 — Tailscale 이 설치돼 있는지 확인하세요. 도우미는 계속 켜 둡니다."
+            " 직접 등록: tailscale serve --bg --set-path /shutdown http://localhost:%d" % PORT); return
+    try:
+        kw = {"creationflags": 0x08000000} if IS_WIN else {}   # CREATE_NO_WINDOW — 숨은 실행에서 창이 번쩍이지 않게
+        r = subprocess.run(argv, capture_output=True, text=True, timeout=15, **kw)
+        if r.returncode == 0:
+            log("[OK] tailscale serve: https://<이 PC>.<tailnet>.ts.net/shutdown → localhost:%d" % PORT)
+        else:
+            msg = ((r.stderr or "") + (r.stdout or "")).strip().replace("\\n", " ")[:300]
+            log("[!] tailscale serve 실패(코드 %s): %s — 도우미는 계속 켜 둡니다. 관리자 PowerShell 에서 직접: "
+                "tailscale serve --bg --set-path /shutdown http://localhost:%d" % (r.returncode, msg, PORT))
+    except subprocess.TimeoutExpired:
+        log("[!] tailscale serve 가 15초 안에 끝나지 않았어요 — Tailscale 로그인을 확인하세요. 도우미는 계속 켜 둡니다.")
+    except Exception as e:
+        log("[!] tailscale serve 를 실행하지 못했어요 (%s). 도우미는 계속 켜 둡니다." % e)
 
 
 def _locked():
@@ -12783,12 +12903,20 @@ def _note_fail():
         if len(_fails) >= MAX_FAILS:
             _locked_until = now + LOCK_SEC
             _fails.clear()
-            print("[!] 토큰이 %d번 틀려 %d초 동안 막습니다." % (MAX_FAILS, LOCK_SEC)); sys.stdout.flush()
+            log("[!] 토큰·코드가 %d번 틀려 %d초 동안 막습니다." % (MAX_FAILS, LOCK_SEC))
 
 
 def _note_ok():
     with _lock:
         _fails.clear()
+
+
+def _route(raw_path):
+    """경로 정리 — tailscale serve --set-path /shutdown 은 앞부분을 떼어 넘길 수도, 붙여 넘길 수도 있다. 둘 다 받는다."""
+    p = raw_path.split("?", 1)[0] or "/"
+    if PATH_PREFIX and p.startswith(PATH_PREFIX + "/"):
+        p = p[len(PATH_PREFIX):]                       # /shutdown/ping → /ping · /shutdown/shutdown → /shutdown
+    return p.rstrip("/") or "/"
 
 
 class H(http.server.BaseHTTPRequestHandler):
@@ -12805,91 +12933,202 @@ class H(http.server.BaseHTTPRequestHandler):
             self.send_header("Access-Control-Allow-Origin", o)
             self.send_header("Vary", "Origin")
             self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-            self.send_header("Access-Control-Allow-Headers", "Authorization, X-Token, Content-Type")
+            self.send_header("Access-Control-Allow-Headers", "X-Shutdown-Token, X-Pair-Code, Content-Type")
             self.send_header("Access-Control-Max-Age", "600")
 
-    def _send(self, code, body=b"ok"):
+    def _send(self, code, body=b"ok", ctype="text/plain; charset=utf-8"):
         self.send_response(code)
         self._cors()
-        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Type", ctype)
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         try: self.wfile.write(body)
         except Exception: pass
 
-    def _token(self):
-        a = self.headers.get("Authorization") or ""
-        if a[:7].lower() == "bearer ":
-            return a[7:].strip()
-        return (self.headers.get("X-Token") or "").strip()
+    def _body(self, limit):
+        try: n = int(self.headers.get("Content-Length") or 0)
+        except Exception: n = 0
+        if n > limit: return None
+        if n <= 0: return b""
+        try: return self.rfile.read(n)
+        except Exception: return b""
 
     def do_OPTIONS(self):
         self._send(204 if self._origin_ok() else 403, b"")
 
     def do_GET(self):
-        if self.path.split("?")[0] == "/ping":
-            self._send(200, VERSION)                 # 연결 확인용 (종료 안 함 · 토큰 불필요)
+        # 상태 확인만 — 종료하지 않고 토큰도 안 받는다
+        p = _route(self.path)
+        if p in ("/", "/ping", PATH_PREFIX):
+            self._send(200, VERSION)
+        elif p == "/status":
+            self._send(200, json.dumps({"v": 3, "pairing": read_pair() is not None}).encode(), "application/json")
         else:
             self._send(404, b"not found")
 
-    def do_POST(self):
-        p = self.path.split("?")[0]
+    def _do_pair(self):
+        o = (self.headers.get("Origin") or "").rstrip("/")
+        if not o or o not in ALLOWED:                  # 연결은 프롬프트 랩 화면에서만
+            self._send(403, b"origin not allowed"); return
+        raw = self._body(1024)
+        if raw is None:
+            self._send(413, b"too large"); return
+        if _locked():
+            self._send(429, b"too many attempts - wait"); return
+        code = (self.headers.get("X-Pair-Code") or "").strip()
+        if not code and raw:
+            try:
+                j = json.loads(raw.decode("utf-8"))
+                code = str(j.get("code", "")).strip() if isinstance(j, dict) else ""
+            except Exception: code = ""
+        with _lock:                                    # 한 번에 하나만 — 코드는 한 번만 쓴다
+            pj = read_pair()
+            if not pj:
+                self._send(410, b"pairing closed - run with --pair"); return
+            ok = len(code) == 6 and code.isdigit() and hmac.compare_digest(_sha(code), str(pj["sha256"]))
+            if ok:
+                try: os.remove(PAIR_FILE)
+                except FileNotFoundError:
+                    self._send(410, b"pairing closed - run with --pair"); return
+        if not ok:
+            _note_fail(); time.sleep(FAIL_DELAY); self._send(401, b"bad code"); return
+        _note_ok()
         try:
-            n = int(self.headers.get("Content-Length") or 0)
-            if 0 < n <= 4096: self.rfile.read(n)
+            with open(PAIRED_FILE, "w", encoding="utf-8") as f: f.write(time.strftime("%Y-%m-%d %H:%M:%S") + "\\n")
         except Exception: pass
+        tok = current_token()
+        self._send(200, json.dumps({"token": tok.decode("utf-8")}).encode(), "application/json")
+        log("[OK] 기기 연결됨 — 연결 창구를 닫았어요(그 코드는 이제 못 씁니다).")
+
+    def do_POST(self):
+        p = _route(self.path)
+        if p == "/pair":
+            self._do_pair(); return
+        if self._body(4096) is None:
+            self._send(413, b"too large"); return
         if not self._origin_ok():
             self._send(403, b"origin not allowed"); return
         if _locked():
             self._send(429, b"too many attempts - wait"); return
-        tok = self._token().encode("utf-8")
-        if not tok or not hmac.compare_digest(tok, TOKEN_B):
-            _note_fail(); self._send(401, b"bad token"); return
+        tok = (self.headers.get("X-Shutdown-Token") or "").strip().encode("utf-8")
+        cur = current_token()
+        if not tok or not cur or not hmac.compare_digest(tok, cur):
+            _note_fail(); time.sleep(FAIL_DELAY); self._send(401, b"bad token"); return
         _note_ok()
         if p == "/check":
-            self._send(200, b"ok"); return            # 토큰 확인만 (종료 안 함)
+            self._send(200, b"ok"); return              # 토큰 확인만 (종료 안 함)
         if p == "/cancel":
-            self._send(200, b"cancelled"); cancel_shutdown(); return
-        if p == "/shutdown":
+            self._send(200, b"cancelled"); log("[OK] 예약 취소 요청"); cancel_shutdown(); return
+        if p in ("/", "/shutdown"):
             delay = 0
             for kv in (self.path.split("?", 1)[1].split("&") if "?" in self.path else []):
                 if kv.startswith("delay="):
                     try: delay = int(kv[6:])
-                    except Exception: delay = 0
+                    except Exception: delay = -1
             if delay < 0 or delay > MAX_DELAY:
                 self._send(400, b"bad delay"); return
-            self._send(200, b"ok"); schedule_shutdown(delay); return
+            self._send(200, b"ok"); log("[OK] 종료 요청 (%d초 뒤)" % delay); schedule_shutdown(delay); return
         self._send(404, b"not found")
 
     def log_message(self, *a):
         pass
 
 
-if HOST not in ("127.0.0.1", "localhost", "::1"):
-    print("=" * 64)
-    print("[!] 경고: HOST = %s — 이 PC의 모든 네트워크에 열립니다." % HOST)
-    print("    공인 IP 를 바로 쓰거나 공유기가 없는 PC 라면 인터넷 전체에 노출됩니다.")
-    print("    Tailscale 을 쓴다면 HOST 를 127.0.0.1 로 두고 tailscale serve 로 여세요.")
-    print("=" * 64)
+def make_server():
+    """포트가 비어 있으면 서버를 만든다. 이미 다른 도우미가 쓰고 있으면 None."""
+    try:
+        return http.server.ThreadingHTTPServer((HOST, PORT), H)
+    except OSError:
+        return None
 
-try:
-    srv = http.server.ThreadingHTTPServer((HOST, PORT), H)
-except OSError as e:
-    _bye("[X] %s:%d 를 열 수 없습니다 (%s). 이미 켜져 있지 않은지 확인하세요." % (HOST, PORT, e))
-print("종료 도우미 v3 실행 중 — %s:%d · 토큰 %s…(%d자) · 허용 주소 %s%s"
-      % (HOST, PORT, TOKEN[:4], len(TOKEN), ", ".join(sorted(ALLOWED)), " · [DRYRUN]" if DRYRUN else ""))
-sys.stdout.flush()
-srv.serve_forever()
+
+def start_serving(srv):
+    if HOST not in ("127.0.0.1", "localhost", "::1"):
+        log("[!] 경고: HOST = %s — 이 PC의 모든 네트워크에 열립니다. 공인 IP 를 바로 쓰거나 공유기가 없는 PC 라면 인터넷 전체에 노출됩니다." % HOST)
+    current_token()
+    log("종료 도우미 v3 실행 중 — %s:%d · 토큰 %s…(token.txt) · 허용 주소 %s%s"
+        % (HOST, PORT, _tok["value"][:4].decode(), ", ".join(sorted(ALLOWED)), " · [DRYRUN]" if DRYRUN else ""))
+    threading.Thread(target=tailscale_serve, daemon=True).start()
+
+
+def open_pairing():
+    """연결 코드를 만들고 pair.json 에 해시만 남긴다. 코드는 콘솔에만 보여 준다(기록에 안 남김)."""
+    code = "%06d" % secrets.randbelow(10 ** 6)
+    exp = time.time() + PAIR_SEC
+    _write_secret(PAIR_FILE, json.dumps({"sha256": _sha(code), "expires_at": exp, "single_use": True, "used": False}))
+    log("[i] 연결 창구를 열었어요 (%s 까지)" % time.strftime("%H:%M", time.localtime(exp)))
+    _out("")
+    _out("=" * 64)
+    _out("   PC 연결 코드:   %s %s      (연결 코드: %s)" % (code[:3], code[3:], code))
+    _out("   %s 까지(%d분) · 한 번만 쓸 수 있어요" % (time.strftime("%H:%M", time.localtime(exp)), max(1, PAIR_SEC // 60)))
+    _out("   폰의 프롬프트 랩 → 메뉴 → PC 종료 → [PC와 연결] 에 입력하세요.")
+    _out("=" * 64)
+    _out("")
+    return exp
+
+
+def wait_paired(exp, t0):
+    """연결되거나 만료될 때까지 기다린다. 결과: True(연결됨) / False(만료)"""
+    last = None
+    while time.time() < exp:
+        try:
+            if os.path.getmtime(PAIRED_FILE) >= t0 and not os.path.exists(PAIR_FILE):
+                return True
+        except OSError: pass
+        left = int(exp - time.time())
+        if left // 30 != last:
+            last = left // 30
+            _out("   남은 시간 %d:%02d" % (left // 60, left % 60))
+        time.sleep(0.5)
+    try:
+        j = json.load(open(PAIR_FILE, "r", encoding="utf-8"))
+        if float(j.get("expires_at", 0)) <= time.time(): os.remove(PAIR_FILE)
+    except Exception: pass
+    return False
+
+
+if __name__ == "__main__":
+    new_tok = ensure_token()
+    if RESET:
+        try: os.remove(PAIRED_FILE)
+        except FileNotFoundError: pass
+        log("[!] 토큰을 새로 만들었어요 — 예전에 연결한 폰은 이제 PC 를 끌 수 없어요. 연결 코드로 다시 연결하세요.")
+    elif new_tok:
+        log("[i] 새 토큰을 만들었어요(token.txt). 폰을 연결하려면 PC 앞에서 pc_shutdown_helper.bat --pair 를 실행하세요.")
+    srv = make_server()
+    if not WANT_PAIR:
+        if srv is None:
+            _bye("[X] %s:%d 를 열 수 없습니다 — 도우미가 이미 켜져 있거나 다른 프로그램이 그 포트를 쓰고 있어요." % (HOST, PORT))
+        start_serving(srv)
+        srv.serve_forever()
+    else:
+        t0 = time.time() - 1
+        if srv is not None:
+            start_serving(srv)
+            threading.Thread(target=srv.serve_forever, daemon=True).start()
+        else:
+            log("[i] 이미 켜져 있는 도우미가 연결 코드를 받습니다(이 창은 코드만 보여 줘요).")
+        exp = open_pairing()
+        ok = wait_paired(exp, t0)
+        if ok: log("[OK] 기기 연결됨!")
+        else: log("[i] 연결 코드가 만료됐어요. 다시 하려면 pc_shutdown_helper.bat --pair")
+        if srv is None:
+            time.sleep(3); sys.exit(0 if ok else 2)
+        log("[i] 이 창이 도우미예요 — 닫으면 종료 기능도 꺼집니다. 다음 부팅부터는 시작 프로그램의 바로가기가 조용히 켭니다.")
+        try:
+            while True: time.sleep(3600)
+        except KeyboardInterrupt: pass
 `;
         const SHUTDOWN_KEY = 'shutdown_settings_v1';          // 주소·바인드·기억 여부 (토큰은 여기 두지 않는다 — 백업에 들어가므로)
         const SHUTDOWN_TOKEN_KEY = 'shutdown_token_v1';       // ★ 토큰 전용 — 백업·HTML 저장에서 일부러 뺀다(v9.213.0 보안)
         const _SD_ORIGIN = 'https://intionma.github.io';      // 프롬프트 랩이 실제로 열리는 곳(안드로이드 앱도 같은 주소)
 
         // ── 보안판(v3) 설정 읽기·쓰기 (v9.213.0 — 사용자 PC 해킹 사고 뒤) ─────────────
-        //  · 토큰은 앱이 무작위로 만든다(32자 · crypto). 'change-me-1234' 같은 기본 토큰은 없앴다.
+        //  · 토큰은 **PC 의 도우미가** 처음 켜질 때 무작위로 만들어 token.txt 에 둔다. 폰은 6자리 연결 코드로 받아 온다(shutdownPair)
+        //    — 고급: token.txt 내용을 직접 붙여넣어도 된다. 앱·저장소·받는 파일 어디에도 토큰을 넣지 않는다(github.io 는 공개 저장소다).
         //  · 기본은 이 기기에 기억(localStorage). 「이 기기에 기억」을 끄면 sessionStorage 에만 둔다(앱을 닫으면 잊음).
-        //  · 예전 저장분의 settings.token 은 꺼내서 옮긴다 — 24자 미만(change-me-1234 등)은 버리고 새로 만든다.
+        //  · 예전 저장분의 settings.token 은 꺼낸다 — 24자 미만(change-me-1234 등)은 버린다(새 도우미 token.txt 로 바꿔야 한다).
         function _sdSettings() {
             try { const s = JSON.parse(localStorage.getItem(SHUTDOWN_KEY) || '{}'); return (s && typeof s === 'object' && !Array.isArray(s)) ? s : {}; } catch (e) { return {}; }
         }
@@ -12901,11 +13140,6 @@ srv.serve_forever()
         function _sdRemember() { return _sdSettings().remember !== false; }
         function _sdHost() { return _sdSettings().host === '0.0.0.0' ? '0.0.0.0' : '127.0.0.1'; }
         function _sdTokenStrong(t) { return typeof t === 'string' && t.trim().length >= 24 && !/\s/.test(t.trim()); }
-        function _sdNewToken() {
-            const a = new Uint8Array(24); crypto.getRandomValues(a);
-            let s = ''; for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]);
-            return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');   // 32자
-        }
         function _sdTokenLoad() {
             try {   // 예전 저장분(v2 까지는 settings 안에 평문 토큰) → 꺼내 옮긴다
                 const s = _sdSettings();
@@ -12937,51 +13171,68 @@ srv.serve_forever()
             try { if (/^https?:\/\//.test(location.origin) && !/^https?:\/\/(localhost|127\.)/.test(location.origin)) return location.origin; } catch (e) {}
             return _SD_ORIGIN;
         }
+        const _SD_LOCAL_RE = /^(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/;
 
-        // 입력한 토큰·바인드(+로컬 포트)를 스크립트에 그대로 박아준다 — 받아서 실행하면 끝, 손으로 고칠 필요 없음.
+        // 바인드(+로컬 포트)를 스크립트에 반영한다. 토큰은 넣지 않는다(PC 에서 token.txt 로 만든다).
         function _shutdownLocalPort(url) {
             try {
                 const u = new URL(/^https?:\/\//i.test(url) ? url : 'http://' + url);
-                const local = /^(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(u.hostname);
                 // 터널(ts.net 등) 주소의 포트는 '바깥에서 보는 포트'라 스크립트가 열 포트와 다르다 → 기본값 유지
-                if (local && u.port) return parseInt(u.port, 10) || 8189;
+                if (_SD_LOCAL_RE.test(u.hostname) && u.port) return parseInt(u.port, 10) || 8189;
             } catch (e) {}
             return 8189;
         }
         function _shutdownScriptText() {
-            const tEl = document.getElementById('shutdown-token');
-            const token = ((tEl && tEl.value) || '').trim();
             const port  = _shutdownLocalPort(((document.getElementById('shutdown-url') || {}).value || '').trim());
             const hEl = document.getElementById('shutdown-host');
             const host = (hEl && hEl.value === '0.0.0.0') ? '0.0.0.0' : '127.0.0.1';
-            // 파이썬 문자열로 안전하게(따옴표·역슬래시 이스케이프 · 줄바꿈 제거)
-            const pyStr = (v) => '"' + String(v).replace(/[\r\n]/g, '').replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
             return _SHUTDOWN_SCRIPT
-                .replace(/^TOKEN = "".*$/m, 'TOKEN = ' + pyStr(_sdTokenStrong(token) ? token : '') + '   # 앱이 만든 토큰 (남에게 보여 주지 마세요)')
-                .replace(/^HOST  = "127\.0\.0\.1".*$/m, 'HOST  = ' + pyStr(host) + (host === '127.0.0.1'
-                    ? '   # 이 PC 안에서만 받음 — 폰은 tailscale serve 로 들어온다'
+                .replace(/^HOST  = "127\.0\.0\.1".*$/m, 'HOST  = "' + host + '"' + (host === '127.0.0.1'
+                    ? '   # 이 PC 안에서만 받음 — 폰은 tailscale serve --set-path /shutdown 으로 들어온다'
                     : '   # ⚠ 모든 네트워크에 열림 — 공인 IP·공유기 없는 PC면 인터넷 전체에 노출'))
                 .replace(/^PORT  = 8189$/m, 'PORT  = ' + port)
                 .replace(/^ALLOWED_ORIGINS = \[.*\].*$/m, 'ALLOWED_ORIGINS = ' + JSON.stringify(_sdAllowedOrigins()) + '   # 프롬프트 랩 주소 (끝에 / 없이)');
         }
-        //  ComfyUI 포터블 폴더에 넣고 실행하는 bat — ComfyUI 와 도우미를 둘 다 127.0.0.1 에만 연다.
-        //  ⚠ 글자는 ASCII 만 쓴다(cmd 가 bat 을 OEM 코드페이지로 읽어 한글이 깨지면 줄이 통째로 어긋난다).
+        //  도우미만 켜는 bat — ComfyUI 는 켜지 않는다(ComfyUI 는 자기 실행 파일로 따로). 별도 폴더에 shutdown_server.py 와 함께 둔다.
+        //   · 인자 없음 = 창 없이(pythonw) 조용히 켜고 bat 은 바로 끝난다 → 시작 프로그램 바로가기용
+        //   · --pair / --reset-token = 콘솔 python 으로 앞에서 실행(연결 코드를 보여 줘야 하므로) · 인자는 %* 로 그대로 넘긴다
+        //  ⚠ 사람을 기다리는 pause 를 넣지 말 것(무인 실행). ⚠ 글자는 ASCII 만(cmd 가 OEM 코드페이지로 읽는다).
         function _shutdownBatText() {
             return [
                 '@echo off',
-                'REM Prompt Lab - ComfyUI + shutdown helper (secure, v9.213.0)',
-                'REM Put this file in the ComfyUI portable folder (next to python_embeded) and run it.',
-                'REM ComfyUI and the helper listen on 127.0.0.1 only. Reach them from your phone with Tailscale:',
-                'REM   tailscale serve --bg 8188',
-                'REM   tailscale serve --bg --https=8443 8189',
-                'REM NEVER use "tailscale funnel" - it opens the PC to the whole internet.',
-                'REM NEVER add a listen flag here - with no value it opens ComfyUI on every network (0.0.0.0).',
+                'REM Prompt Lab - PC shutdown helper (v3, secure). This bat does NOT start ComfyUI.',
+                'REM Put this bat and shutdown_server.py together in their own folder (e.g. Documents\\pc-shutdown), not in the ComfyUI folder.',
+                'REM   pc_shutdown_helper.bat                 start silently (no window) - put a shortcut to this in shell:startup',
+                'REM   pc_shutdown_helper.bat --pair          show a 6-digit pairing code (10 min, single use) for your phone',
+                'REM   pc_shutdown_helper.bat --reset-token   new token (old phones stop working) + pairing code',
+                'REM The helper listens on 127.0.0.1 only and registers ONLY this Tailscale path at start:',
+                'REM   tailscale serve --bg --set-path /shutdown http://localhost:8189',
+                'REM NEVER use tailscale funnel or router port forwarding. Log: helper.log next to this file.',
+                'REM Optional: full path of a python.exe if py/python are not installed (e.g. the ComfyUI python_embeded one).',
+                'set "PY="',
+                'set "PYW="',
                 'cd /d "%~dp0"',
-                'if not exist "python_embeded\\python.exe" (echo [X] python_embeded\\python.exe not found - put this file in the ComfyUI portable folder & pause & exit /b)',
-                'if not exist "shutdown_server.py" (echo [X] shutdown_server.py not found - download it from Prompt Lab [PC shutdown] & pause & exit /b)',
-                'start "" "%CD%\\python_embeded\\python.exe" "%CD%\\shutdown_server.py"',
-                '"%CD%\\python_embeded\\python.exe" -s "%CD%\\ComfyUI\\main.py" --windows-standalone-build --disable-auto-launch --enable-cors-header ' + _plCorsOrigin(),
-                'pause',
+                'if not exist "%~dp0shutdown_server.py" (echo [X] shutdown_server.py not found next to this bat & exit /b 1)',
+                'if defined PY if not defined PYW set "PYW=%PY:python.exe=pythonw.exe%"',
+                'set "MODE=bg"',
+                'for %%A in (%*) do (',
+                '  if /i "%%~A"=="--pair" set "MODE=fg"',
+                '  if /i "%%~A"=="--reset-token" set "MODE=fg"',
+                ')',
+                'if "%MODE%"=="fg" goto fg',
+                'REM --- silent start (no console window) ---',
+                'if defined PYW if exist "%PYW%" (start "" "%PYW%" "%~dp0shutdown_server.py" %* & exit /b 0)',
+                'where pyw >nul 2>nul && (start "" pyw -3 "%~dp0shutdown_server.py" %* & exit /b 0)',
+                'where pythonw >nul 2>nul && (start "" pythonw "%~dp0shutdown_server.py" %* & exit /b 0)',
+                'echo [X] pythonw not found - install Python 3 from python.org or set PY= at the top of this file>> "%~dp0helper.log"',
+                'exit /b 1',
+                ':fg',
+                'REM --- foreground (shows the pairing code) ---',
+                'if defined PY if exist "%PY%" ("%PY%" "%~dp0shutdown_server.py" %* & exit /b)',
+                'where py >nul 2>nul && (py -3 "%~dp0shutdown_server.py" %* & exit /b)',
+                'where python >nul 2>nul && (python "%~dp0shutdown_server.py" %* & exit /b)',
+                'echo [X] Python not found - install Python 3 from python.org or set PY= at the top of this file',
+                'exit /b 1',
                 ''
             ].join('\r\n');
         }
@@ -12993,13 +13244,11 @@ srv.serve_forever()
             document.body.appendChild(a); a.click(); a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
-        // 스크립트를 파일로 바로 받기 — 복사 붙여넣기 없이 저장만 하면 끝
+        // 스크립트를 파일로 바로 받기 — 토큰은 안 들어 있다(PC 에서 처음 실행할 때 만든다)
         function downloadShutdownScript() {
-            const t = ((document.getElementById('shutdown-token') || {}).value || '').trim();
-            if (!_sdTokenStrong(t)) { showToast('토큰이 24자보다 짧아요 — [새 토큰]을 누른 뒤 받으세요', 'error', 4500); return; }
             try {
                 _sdDownload('shutdown_server.py', _shutdownScriptText(), 'text/x-python;charset=utf-8');
-                showToast('shutdown_server.py 를 받았어요 — ComfyUI 폴더의 예전 파일을 이걸로 바꾸고 다시 실행하세요', 'success', 4500);
+                showToast('shutdown_server.py 를 받았어요 — pc_shutdown_helper.bat 와 같은 별도 폴더에 두고 「--pair」로 한 번 실행하세요', 'success', 5000);
             } catch (e) {
                 showToast('다운로드 실패: ' + (e && e.message || e) + ' — 아래 복사 버튼을 쓰세요', 'error', 4000);
             }
@@ -13007,8 +13256,8 @@ srv.serve_forever()
         window.downloadShutdownScript = downloadShutdownScript;
         function downloadShutdownBat() {
             try {
-                _sdDownload('start_comfyui_promptlab.bat', _shutdownBatText(), 'application/octet-stream');
-                showToast('실행 bat 을 받았어요 — ComfyUI 포터블 폴더에 넣고 실행하세요', 'success', 4000);
+                _sdDownload('pc_shutdown_helper.bat', _shutdownBatText(), 'application/octet-stream');
+                showToast('pc_shutdown_helper.bat 를 받았어요 — shutdown_server.py 와 같은 별도 폴더에 두세요(ComfyUI 는 켜지 않아요)', 'success', 4500);
             } catch (e) { showToast('다운로드 실패: ' + (e && e.message || e), 'error', 4000); }
         }
         window.downloadShutdownBat = downloadShutdownBat;
@@ -13019,17 +13268,6 @@ srv.serve_forever()
             if (hw) hw.style.display = _sdHost() === '0.0.0.0' ? '' : 'none';
             try { _plNetWarnSync(); } catch (e) {}
         }
-        //  [새 토큰] — 만들고 저장하고, 파일을 다시 받아야 한다고 알린다
-        function shutdownNewToken(silent) {
-            const t = _sdNewToken();
-            const el = document.getElementById('shutdown-token'); if (el) el.value = t;
-            _sdTokenSave(t);
-            _shutdownSyncScript();
-            const n = document.getElementById('shutdown-token-note');
-            if (n) { n.style.display = ''; n.innerHTML = '🔑 새 토큰을 만들었어요 — 아래 <b>[shutdown_server.py 받기]</b>로 파일을 다시 받아 PC 의 예전 파일을 바꾸고 다시 실행하세요.'; }
-            if (!silent) showToast('새 토큰을 만들었어요 — 도우미 파일을 다시 받아 PC에서 실행하세요', 'success', 4000);
-        }
-        window.shutdownNewToken = shutdownNewToken;
         function shutdownToggleTokenView() {
             const el = document.getElementById('shutdown-token'); if (!el) return;
             el.type = el.type === 'password' ? 'text' : 'password';
@@ -13040,7 +13278,7 @@ srv.serve_forever()
             _sdSaveSettings({ remember: !!on });
             if (_sdTokenStrong(t)) _sdTokenSave(t);
             else { try { (on ? sessionStorage : localStorage).removeItem(SHUTDOWN_TOKEN_KEY); } catch (e) {} }
-            showToast(on ? '토큰을 이 기기에 기억해요' : '토큰을 이번에만 써요 — 앱을 닫으면 잊어요(다음엔 PC 의 shutdown_server.py 에서 TOKEN 을 다시 넣어야 해요)', 'info', on ? 2500 : 6000);
+            showToast(on ? '토큰을 이 기기에 기억해요' : '토큰을 이번에만 써요 — 앱을 닫으면 잊어요(다음엔 PC 에서 --pair 로 다시 연결해야 해요)', 'info', on ? 2500 : 6000);
         }
         window.shutdownSetRemember = shutdownSetRemember;
         //  바인드 주소 — 0.0.0.0 은 확인을 받고서만 바꾼다(되돌릴 기회를 준다)
@@ -13063,17 +13301,26 @@ srv.serve_forever()
             const rm = document.getElementById('shutdown-remember'); if (rm) rm.checked = _sdRemember();
             const tEl = document.getElementById('shutdown-token');
             if (tEl) tEl.type = 'password';
-            const note = document.getElementById('shutdown-token-note'); if (note) { note.style.display = 'none'; note.innerHTML = ''; }
-            let tok = _sdTokenLoad();
-            if (_sdTokenStrong(tok)) { if (tEl) tEl.value = tok; _shutdownSyncScript(); }
-            else shutdownNewToken(true);   // 처음이거나 예전 약한 토큰(change-me-1234 등) → 새로 만든다
+            const tok = _sdTokenLoad();
+            if (tEl) tEl.value = _sdTokenStrong(tok) ? tok : '';
+            const note = document.getElementById('shutdown-token-note');
+            if (note) {   // 토큰이 없으면(처음 · 예전 약한 토큰이라 버림) 어디서 가져오는지 알려 준다
+                const need = !_sdTokenStrong(tok);
+                note.style.display = need ? '' : 'none';
+                note.innerHTML = need ? '🔗 <b>아직 PC 와 연결 안 됐어요.</b> PC 앞에서 <b>pc_shutdown_helper.bat --pair</b> 를 실행하면 <b>6자리 코드</b>가 나와요 — 위 <b>[PC와 연결]</b>에 입력하세요.' : '';
+            }
+            _shutdownSyncScript();
             ['shutdown-url', 'shutdown-token'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el && !el._syncBound) { el._syncBound = true; el.addEventListener('input', _shutdownSyncScript); }
             });
             if (tEl && !tEl._saveBound) {
                 tEl._saveBound = true;
-                tEl.addEventListener('change', () => { const v = tEl.value.trim(); if (_sdTokenStrong(v)) _sdTokenSave(v); else showToast('토큰은 24자 이상이어야 해요 (빈칸 없이)', 'error', 4000); });
+                tEl.addEventListener('change', () => {
+                    const v = tEl.value.trim();
+                    if (_sdTokenStrong(v)) { _sdTokenSave(v); const n = document.getElementById('shutdown-token-note'); if (n) n.style.display = 'none'; }
+                    else showToast('토큰은 24자 이상이어야 해요 (빈칸 없이) — 도우미 폴더의 token.txt 내용을 그대로 붙여넣거나 6자리 코드로 연결하세요', 'error', 4500);
+                });
             }
             document.getElementById('shutdown-status').textContent = '';
             // 타이머 진행 중이면 카운트다운 표시, 아니면 설정 화면
@@ -13087,18 +13334,17 @@ srv.serve_forever()
         }
 
         function _comfyShutdownDefault() {
-            // ComfyUI 주소의 호스트를 빌려 기본값을 추정한다.
-            //  ★ 포트는 '어디서 부르느냐'로 갈린다 (REMOTE_ACCESS_GUIDE 기준) —
-            //    로컬·사설망이면 도우미가 직접 여는 <b>8189</b>,
-            //    터널(ts.net 등 https)이면 tailscale serve 가 8189 로 넘겨 주는 <b>8443</b>.
-            //    예전엔 무조건 8189 를 붙여서, 폰(터널)에서는 절대 안 닿는 주소가 기본값이었다.
+            // ComfyUI 주소의 호스트를 빌려 기본값을 추정한다 (REMOTE_ACCESS_GUIDE 기준).
+            //  · 로컬·사설망이면 도우미가 직접 여는 http://<호스트>:8189
+            //  · 터널(ts.net 등 https)이면 같은 주소의 /shutdown 경로 (tailscale serve --set-path /shutdown) — v9.213.0
+            //    예전엔 :8443 이었다(그 방식도 [연결 확인]이 대신 찾아 준다).
             try {
                 const u = (JSON.parse(localStorage.getItem('comfy_settings_v1') || '{}').url) || 'http://127.0.0.1:8188';
-                const m = u.match(/^(https?:\/\/)([^:/]+)/i);
+                const m = u.match(/^(https?:\/\/)([^:/]+)(:\d+)?/i);
                 if (m) {
                     const proto = m[1].toLowerCase(), host = m[2];
-                    const local = /^(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
-                    return proto + host + ':' + (local ? '8189' : '8443');
+                    if (_SD_LOCAL_RE.test(host)) return 'http://' + host + ':8189';
+                    return proto + host + (m[3] || '') + '/shutdown';
                 }
             } catch (e) {}
             return 'http://127.0.0.1:8189';
@@ -13112,14 +13358,14 @@ srv.serve_forever()
 
         //  도우미 호출 — ★ 토큰은 주소(?token=)가 아니라 머리글로 보낸다(주소는 로그·기록에 남는다)
         function _sdPost(cfg, path, ms) {
-            const o = { method: 'POST', cache: 'no-store', headers: { 'Authorization': 'Bearer ' + cfg.token } };
+            const o = { method: 'POST', cache: 'no-store', headers: { 'X-Shutdown-Token': cfg.token } };
             if (ms) o.signal = AbortSignal.timeout(ms);
             return fetch(cfg.url + path, o);
         }
         //  거절 이유를 사람 말로
         function _sdWhy(status, body) {
-            if (status === 401) return '❌ 거부됨 — <b>토큰이 다릅니다</b>. 아래에서 파일을 다시 받아 PC 의 예전 파일을 바꾸고 다시 실행하세요.';
-            if (status === 429) return '❌ 토큰이 여러 번 틀려 도우미가 <b>잠깐(1분) 막았어요</b>. 파일을 다시 받아 실행한 뒤 1분 뒤에 해 보세요.';
+            if (status === 401) return '❌ 거부됨 — <b>토큰이 다릅니다</b>. PC 앞에서 <b>pc_shutdown_helper.bat --pair</b> 를 실행하고 나오는 <b>6자리 코드</b>로 [PC와 연결] 하세요.';
+            if (status === 429) return '❌ 토큰이 여러 번 틀려 도우미가 <b>잠깐(1분) 막았어요</b>. 1분 뒤에 다시 해 보세요.';
             if (status === 403 && /origin/i.test(body || '')) return '❌ 거부됨 — 도우미가 <b>이 앱 주소(' + _sdEsc(location.origin) + ')를 허용하지 않아요</b>. 이 화면에서 파일을 다시 받아 실행하세요.';
             if (status === 403) return '❌ 거부됨 — <b>예전(v2) 도우미</b>일 수 있어요. 보안이 약한 판이라 이제 안 받습니다 — 아래에서 새 파일을 받아 바꾸세요.';
             return '❌ 거부됨 (HTTP ' + status + ') — [연결 확인]을 눌러 무엇이 응답하는지 보세요.';
@@ -13129,7 +13375,7 @@ srv.serve_forever()
             const cfg = _shutdownGet();
             const st = document.getElementById('shutdown-status');
             if (!cfg) { showToast('종료 도우미 주소를 입력하세요.', 'error'); return null; }
-            if (!_sdTokenStrong(cfg.token)) { st.innerHTML = '❌ 토큰이 24자보다 짧아요 — <b>[새 토큰]</b>을 누르고 파일을 다시 받아 PC 에서 실행하세요.'; st.style.color = 'var(--accent-danger)'; return null; }
+            if (!_sdTokenStrong(cfg.token)) { st.innerHTML = '❌ 토큰이 비었거나 24자보다 짧아요 — PC 앞에서 <b>pc_shutdown_helper.bat --pair</b> 를 실행하고 나오는 <b>6자리 코드</b>로 [PC와 연결] 하세요.'; st.style.color = 'var(--accent-danger)'; return null; }
             const mix = _shutdownMixedWhy(cfg.url);
             if (mix) { st.innerHTML = mix; st.style.color = 'var(--accent-danger)'; return null; }
             return cfg;
@@ -13183,7 +13429,7 @@ srv.serve_forever()
                 if (u.protocol !== 'http:') return '';
                 if (/^(localhost|127\.|\[?::1\]?)$/.test(u.hostname) || /^127\./.test(u.hostname)) return '';
                 return '❌ 이 앱은 <b>https</b> 로 열려 있어서 <b>http:// 주소로는 연결할 수 없어요</b> (브라우저가 막습니다).'
-                     + '<br>Tailscale 을 쓰신다면 <b>https://&lt;PC이름&gt;.&lt;테일넷&gt;.ts.net:8443</b> 을 넣으세요.';
+                     + '<br>Tailscale 을 쓰신다면 <b>https://&lt;PC이름&gt;.&lt;테일넷&gt;.ts.net/shutdown</b> 을 넣으세요.';
             } catch (e) { return ''; }
         }
         //  /ping 한 번. kind: helper(도우미 맞음) / other(딴 서버) / bad(HTTP 오류) / fail(연결 실패)
@@ -13199,17 +13445,18 @@ srv.serve_forever()
             }
         }
         //  주소가 틀렸을 때 대신 두드려 볼 후보 (REMOTE_ACCESS_GUIDE 기준)
-        //   · 터널(ts.net 등) = tailscale serve 가 :8443 → 8189 로 넘긴다
+        //   · 터널(ts.net 등) = 같은 주소의 /shutdown 경로(tailscale serve --set-path /shutdown) — v9.213.0
+        //     그다음 예전 방식(:8443 → 8189), 마지막으로 :8189
         //   · 로컬·사설망 = 도우미가 직접 여는 8189
         function _shutdownCandidates(url) {
             const out = [];
+            const add = (c) => { if (c !== url && out.indexOf(c) < 0) out.push(c); };
             try {
                 const u = new URL(url);
-                const local = /^(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(u.hostname);
-                (local ? ['8189'] : ['8443', '8189']).forEach(p => {
-                    const c = u.protocol + '//' + u.hostname + ':' + p;
-                    if (c !== url && out.indexOf(c) < 0) out.push(c);
-                });
+                //  같은 주소의 /shutdown — https 일 때만(로컬 http 도우미는 경로 없이 8189 에 직접 연다)
+                if (u.protocol === 'https:' || !_SD_LOCAL_RE.test(u.hostname)) add(u.protocol + '//' + u.host + '/shutdown');
+                if (_SD_LOCAL_RE.test(u.hostname)) add(u.protocol + '//' + u.hostname + ':8189');
+                else ['8443', '8189'].forEach(p => add(u.protocol + '//' + u.hostname + ':' + p));
             } catch (e) {}
             return out;
         }
@@ -13277,8 +13524,13 @@ srv.serve_forever()
             }
             const token = ((document.getElementById('shutdown-token') || {}).value || '').trim();
             if (!_sdTokenStrong(token)) {
-                st.innerHTML = '⚠ 도우미는 찾았는데 토큰이 24자보다 짧아요 — <b>[새 토큰]</b>을 누르고 파일을 다시 받아 실행하세요.';
-                st.style.color = '#f59e0b'; return false;
+                //  아직 연결 전 — 도우미가 지금 코드를 받을 수 있는지(/status)에 따라 할 일을 알려 준다
+                let pairing = null;
+                try { const sr = await fetch(url + '/status', { cache: 'no-store', signal: AbortSignal.timeout(4000) }); if (sr.ok) pairing = !!(await sr.json()).pairing; } catch (e) {}
+                st.innerHTML = pairing
+                    ? '🔗 도우미를 찾았어요 — <b>지금 연결 코드를 받을 수 있어요.</b> PC 화면의 6자리를 위 [PC와 연결]에 입력하세요.'
+                    : '⚠ 도우미는 찾았는데 아직 연결 전이에요 — PC 앞에서 <b>pc_shutdown_helper.bat --pair</b> 를 실행하고 나오는 <b>6자리 코드</b>로 [PC와 연결] 하세요.';
+                st.style.color = pairing ? 'var(--text-main)' : '#f59e0b'; return false;
             }
             try {
                 const res = await _sdPost({ url, token }, '/check', 5000);
@@ -13290,6 +13542,58 @@ srv.serve_forever()
                 st.style.color = '#f59e0b'; return false;
             }
         }
+        //  🔗 PC와 연결 — PC 가 보여 준 6자리 코드를 보내고 토큰을 받아 온다(v9.213.0). 코드는 한 번만 · 10분.
+        //   주소가 틀렸으면 [연결 확인]처럼 같은 PC 의 후보(/shutdown·8443·8189)를 먼저 찾아 본다.
+        async function shutdownPair() {
+            const st = document.getElementById('shutdown-status');
+            const cIn = document.getElementById('shutdown-pair-code');
+            const code = ((cIn && cIn.value) || '').replace(/\D/g, '');
+            if (code.length !== 6) { showToast('PC 화면에 나온 6자리 숫자를 넣어 주세요', 'error', 3500); if (cIn) cIn.focus(); return; }
+            let url = (document.getElementById('shutdown-url').value || '').trim();
+            if (!url) { showToast('종료 도우미 주소를 입력하세요.', 'error'); return; }
+            if (!/^https?:\/\//i.test(url)) url = 'http://' + url;
+            url = url.replace(/\/+$/, '');
+            const mix = _shutdownMixedWhy(url);
+            if (mix) { st.innerHTML = mix; st.style.color = 'var(--accent-danger)'; return; }
+            st.textContent = 'PC 와 연결하는 중…'; st.style.color = 'var(--text-dim)';
+            if ((await _shutdownProbe(url)).kind !== 'helper') {
+                let found = '';
+                for (const c of _shutdownCandidates(url)) {
+                    if (_shutdownMixedWhy(c)) continue;
+                    if ((await _shutdownProbe(c)).kind === 'helper') { found = c; break; }
+                }
+                if (!found) { st.innerHTML = '❌ 종료 도우미를 못 찾았어요 — 주소(…ts.net/shutdown)와 PC 의 도우미가 켜져 있는지 확인하세요.'; st.style.color = 'var(--accent-danger)'; return; }
+                url = found; document.getElementById('shutdown-url').value = url;
+            }
+            _sdSaveSettings({ url });
+            let res;
+            try {
+                res = await fetch(url + '/pair', { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }), signal: AbortSignal.timeout(8000) });
+            } catch (e) {
+                st.innerHTML = '❌ 연결 요청이 막혔어요 — 도우미가 <b>이 앱 주소(' + _sdEsc(location.origin) + ')</b>를 허용하지 않거나 예전 도우미예요. 새 파일로 바꿔 주세요.'; st.style.color = 'var(--accent-danger)'; return;
+            }
+            if (res.ok) {
+                let tok = '';
+                try { tok = String((await res.json()).token || '').trim(); } catch (e) {}
+                if (!_sdTokenStrong(tok)) { st.textContent = '❌ PC 가 이상한 토큰을 보냈어요 — 도우미를 새 파일로 바꿔 주세요.'; st.style.color = 'var(--accent-danger)'; return; }
+                const tEl = document.getElementById('shutdown-token'); if (tEl) tEl.value = tok;
+                _sdTokenSave(tok);
+                if (cIn) cIn.value = '';
+                const n = document.getElementById('shutdown-token-note'); if (n) n.style.display = 'none';
+                const ok = await _sdHelperReport(url, { detail: 'promptlab-shutdown v3' });
+                if (ok) { st.innerHTML = '✅ 연결됨 — 이 폰으로 PC 를 끌 수 있어요 (종료 도우미 v3 · 토큰 맞음)'; showToast('PC 와 연결됐어요', 'success', 3500); }
+                return;
+            }
+            const why = {
+                401: '❌ <b>코드가 달라요</b> — PC 화면의 6자리를 다시 확인하세요(5번 틀리면 1분 막혀요).',
+                410: '❌ <b>연결 창구가 닫혔어요</b>(10분이 지났거나 이미 연결함) — PC 앞에서 <b>pc_shutdown_helper.bat --pair</b> 로 다시 실행하세요.',
+                429: '❌ 여러 번 틀려 도우미가 <b>잠깐(1분) 막았어요</b>. 1분 뒤에 다시 해 보세요.',
+                403: '❌ 도우미가 <b>이 앱 주소(' + _sdEsc(location.origin) + ')</b>를 허용하지 않아요 — 새 shutdown_server.py 로 바꿔 주세요.',
+                404: '❌ <b>예전 도우미</b>예요(연결 코드 기능 없음) — 새 shutdown_server.py 로 바꿔 주세요.',
+            }[res.status] || ('❌ 연결 실패 (HTTP ' + res.status + ')');
+            st.innerHTML = why; st.style.color = 'var(--accent-danger)';
+        }
+        window.shutdownPair = shutdownPair;
         // 1) 연결 확인 — 도우미인지 '서명으로' 확인하고, 아니면 맞는 주소를 대신 찾아 준다
         async function shutdownCheckConnection() {
             const cfg = _shutdownGet();
@@ -13317,7 +13621,7 @@ srv.serve_forever()
             //  ★ 여기서 '구버전 도우미'라고 단정하지 않는다 — 그게 예전 오진의 원인이었다.
             if (r.kind === 'other') {
                 st.innerHTML = '⚠ 그 주소는 <b>종료 도우미가 아니라 다른 서버</b>예요 (ComfyUI 주소를 넣으신 것 같아요).'
-                    + '<br>터널(ts.net)이면 <b>…:8443</b>, PC에서 직접이면 <b>http://127.0.0.1:8189</b> 입니다.'
+                    + '<br>터널(ts.net)이면 <b>https://&lt;PC이름&gt;.&lt;테일넷&gt;.ts.net/shutdown</b>, PC에서 직접이면 <b>http://127.0.0.1:8189</b> 입니다.'
                     + '<br><small style="opacity:.75">응답: ' + _sdEsc(r.detail) + '</small>';
                 st.style.color = '#f59e0b'; return;
             }
@@ -30685,6 +30989,6 @@ srv.serve_forever()
          이러면 브라우저가 자바스크립트로 파싱하지 않고 글자만 들고 있는다(앱을 열 때마다 230KB를 파싱하던 비용이 사라짐).
          내역 창을 열 때 getChangelog()가 한 번만 JSON.parse 한다.
          ★ 새 내역은 이 배열 맨 앞에 넣는다. -->
-    <script type="application/json" id="pl-changelog-data">[{"version":"v9.213.0","date":"2026-12-05","time":"최신","tag":"fix","items":["[🔒 보안 · PC 종료] 종료 도우미를 <b>보안판(v3)</b>으로 바꿨어요 — 이제 <b>이 PC 안(127.0.0.1)에서만</b> 받고, 폰은 Tailscale 로 들어와요. <b>예전 파일(v2)은 더 이상 안 받으니</b> 메뉴 → PC 종료 → 「종료 도우미 스크립트」에서 새 shutdown_server.py 를 받아 덮어쓰고 다시 실행하세요","[🔒 보안 · PC 종료] <b>기본 토큰(change-me-1234)을 없앴어요</b> — 앱이 32자 무작위 토큰을 만들어 파일에 넣어 줘요(🔑 새 토큰). 토큰은 주소가 아니라 머리글로 보내고, <b>프롬프트 랩에서 온 요청만</b> 받고, <b>5번 틀리면 1분 막아요</b>. 토큰이 비었거나 짧으면 도우미가 아예 안 켜져요","[🔒 보안 · PC 종료] 토큰은 <b>백업 파일·HTML 저장에 들어가지 않아요</b> · 「이 기기에 토큰 기억」을 끄면 앱을 닫을 때 잊어요 · [연결 확인]이 토큰까지 맞는지, 예전(v2) 도우미인지도 알려 줘요","[🔒 보안 · 실행 bat] <b>[실행 bat 받기]</b> — ComfyUI 를 127.0.0.1 에만 열고 CORS 는 프롬프트 랩 주소만 허용하는(<b>모든 사이트 허용 * 아님</b>) 실행 파일을 받을 수 있어요. 폰에서는 tailscale serve 로 들어오고, tailscale funnel(인터넷 공개)은 쓰지 마세요","[🔒 보안 · 연결] ComfyUI·종료 도우미 주소가 <b>공인 IP 로 보이면 빨간 경고</b>를 띄워요 · 연결 화면에 「인터넷에 직접 열지 마세요」 안내를 넣었어요 · 주소 예시를 Tailscale(https://…ts.net) 형태로 바꾸고 같은 와이파이(192.168) 단추는 뺐어요"]},{"version":"v9.212.0","date":"2026-11-24","time":"","tag":"fix","items":["[Anima · 실행] 실행 버튼을 직접 눌러도 <b>「생성 시작 / 대기열에 추가됨」 알림이 안 뜨던 것</b>을 고쳤어요. 연속 생성을 넣는 도중에 누르면 이제 제대로 막아요(임시 설정이 섞인 작업이 끼어들던 것)","[Anima · 실행] ComfyUI 에서 생성이 <b>실패하면 바로 알려 주고 다음 작업으로 넘어가요</b> — 예전엔 메모리 부족·노드 오류여도 10~30분을 「생성 중」으로 기다렸고, 두 번 실패하면 대기열이 멈췄어요","[Anima · 원본] <b>새로고침해도 원본이 작은 축소본으로 바뀌지 않아요</b> — 「원본 크기 맞추기」를 켜 둔 결과가 새로고침 뒤 작게 나오던 것을 고쳤어요","[Anima · 후타] 「손으로 벌려 보이기」 포즈를 후타와 켜면 보지 태그가 같이 나가 <b>해부가 꼬이던 것</b>을 고쳤어요","[Anima · 옵션] 자지 색 「살색」이 이제 <b>몸과 같은 피부색</b>을 따라가요(어두운 피부에서 하얗게 나오던 것) · 「진한 자국」을 <b>비키니·원피스 자국과 함께</b> 켤 수 있어요 · 콘돔 「포장지」가 정액 찬 콘돔을 끌어오지 않아요","[Anima · 옵션] 문신 「★ 극한 도배」를 켜면 「은은하게」는 자동으로 빠져요(서로 반대 지시라서) · 같은 태그가 두 번 들어가면 한 번만 보내요","[Anima · 고급] 「워크플로우 복사」가 이제 <b>실제로 보내는 것과 똑같아요</b>(켠 옵션·참조 세기·원본 크기·붙여넣은 워크플로우까지) · 붙여넣은 워크플로우가 깨져 있으면 알려 줘요 · 시드 0 을 넣으면 0 으로 써요","[Anima · 옵션] 피부색·장식 문신·임신 문구를 다듬었어요(뜻·태그는 그대로) — ✏️로 직접 고친 문구는 그대로 둡니다"]},{"version":"v9.211.0","date":"2026-11-21","time":"","tag":"feat","items":["[Anima · 후타] <b>불알 크기</b>를 따로 고를 수 있어요 — 옵션 → 후타 → 「불알」 줄의 <b>없음 · 작게 · 크게 · 초대형</b>. 하단바 후타 팝업에도 맨 위에 있어요","[Anima · 후타] 이제 <b>소추 + 큰 불알</b>처럼 자지 크기와 불알 크기를 따로 조합할 수 있어요. 불알을 고르면 「크기」 칩에 묶여 있던 불알 크기는 빼고 고른 것만 보냅니다","[Anima · 후타] 불알을 안 고르면 <b>예전과 똑같이</b> 나갑니다 — 「크기」 칩 문구는 그대로예요. 결과 이름표에도 「불알 크게」처럼 붙어요","[Anima · 후타] 하단바의 <b>후타 상세 팝업</b>이 키 작은 화면에서 <b>위로 잘려 ✕ 가 안 보이던 것</b>을 고쳤어요 — 이제 화면 안에 맞추고 넘치는 만큼은 팝업 안에서 스크롤돼요"]},{"version":"v9.210.0","date":"2026-11-01","time":"","tag":"feat","items":["[안드로이드 앱 1.4] 🌐 둘러보기를 크롬과 같은 모양·제스처로 다시 만들었어요 — 주소창을 옆으로 밀면 옆 탭, 아래로 밀면 탭 목록, 맨 위에서 당기면 새로고침, 내리면 툴바가 숨고 올리면 나와요","[둘러보기] 탭 목록은 크롬처럼 카드 그리드예요 — 카드를 옆으로 밀면 닫히고 「실행취소」로 되돌릴 수 있어요. ⋮ 메뉴에 「최근에 닫은 탭」도 있어요","[둘러보기] ⋮ 메뉴 맨 위 아이콘 줄(앞으로·북마크·정보·새로고침·크게), 새 탭 화면(검색 상자 + 자주 간 사이트), 주소창 추천, 링크를 꾹 누르면 크롬 링크 메뉴, 페이지에서 찾기, 주소 표시줄 아래로 옮기기가 생겼어요","[둘러보기] 폴드를 펼쳐 넓게 보면 크롬 태블릿처럼 위에 탭 줄이 생겨요. 그림을 꾹 누르면 바로 넣는 건 그대로예요","[둘러보기] 가운데 경계선을 잡기 쉽게 했어요(양옆으로 조금 벗어나도 잡혀요)"]},{"version":"v9.209.0","date":"2026-11-01","time":"","tag":"feat","items":["[공유] 이미지를 연달아 공유하면 둘째부터 그림만 바뀌고 생성이 안 되던 문제를 고쳤어요 — 이제 생성 중에 공유해도 대기열 뒤에 붙어 전부 뽑혀요(「대기열에 넣었어요 · N번째」로 알려 줘요)","[공유] 대기열에 실패한 항목이 남아 있으면 그 뒤 공유가 전부 안 뽑히던 것도 고쳤어요","[공유] 생성 중에 PC 가 바빠 연결 확인이 늦으면 「연결 안 됨」으로 건너뛰던 것을 고쳤어요 — 돌고 있을 땐 확인 없이 바로 줄을 세워요","[안드로이드 앱 1.3] 🌐 둘러보기의 가운데 막대를 한 번 탭하면 나누기 방식을 고를 수 있어요 — 좌우 / 위아래 / 자동, 그리고 브라우저를 왼쪽·오른쪽(위·아래) 어느 쪽에 둘지. 고른 대로 기억해요(⋮ 메뉴에도 있어요)"]},{"version":"v9.208.0","date":"2026-11-01","time":"","tag":"feat","items":["[안드로이드 앱 1.2] 🌐 둘러보기 — 앱 안에 브라우저가 생겼어요. Anima 편집 제목 옆 🌐 를 누르면 열려요. 탭·주소창·즐겨찾기·방문 기록이 있고, 로그인은 앱을 꺼도 남아요","[둘러보기] 그림을 꾹 누르면 메뉴 없이 바로 편집 원본이 되고 생성까지 해요. 🎯 집기 모드를 켜면 톡 탭만 해도 들어가요(그동안 링크는 안 열려요)","[둘러보기] 화면에 보이는 작은 미리보기가 아니라 제일 큰 원본을 찾아 받아요. 원본을 못 받으면 화면에 보이는 그대로 넣고 그렇다고 알려 줘요","[둘러보기] 폴드를 펼치면 브라우저와 프롬프트 랩이 나란히 떠요. 가운데 막대를 끌어 크기를 바꾸고(두 번 탭하면 반반), 「크게」로 브라우저만 크게 볼 수 있어요. 좌우 바꾸기도 메뉴에 있어요","[둘러보기] 의상 입히기에 있었어도 집은 그림은 편집으로 들어가요. 앞 그림이 뽑히는 중에 다음 걸 집어도 건너뛰지 않고 차례로 뽑아요","[공유] 공유가 연달아 와도 앞 그림이 올라가기 전에 다음 그림이 원본을 덮지 않게 차례를 지키게 했어요"]},{"version":"v9.207.0","date":"2026-10-27","time":"","tag":"feat","items":["[안드로이드 앱] 프롬프트 랩을 감싼 작은 안드로이드 앱을 만들었어요 — 갤러리·크롬 어디서든 「공유 → 프롬프트 랩」으로 사진이 바로 들어가요(홈 화면 웹앱은 크롬 오류로 사진이 빠졌어요)","[안드로이드 앱] 앱이 떠 있을 때 공유하면 새로고침 없이 그 자리에 들어가요 — 보던 화면·대기열이 그대로예요","[안드로이드 앱] 백업 내보내기·그림 저장은 휴대폰의 다운로드·사진 폴더(PromptLab)에 저장돼요 · 생성 중엔 화면이 꺼지지 않아요 · http 로 된 ComfyUI 주소도 막히지 않아요","[안드로이드 앱] 화면 내용은 지금 사이트를 그대로 띄워서, 앱 업데이트는 예전처럼 자동이에요"]},{"version":"v9.206.0","date":"2026-10-12","time":"","tag":"feat","items":["[의상 입히기] 「입히는 방식」에 ✨ 정밀 입히기(Qwen)를 더했어요 — 고른 몸을 먼저 그린 뒤, 참고 이미지의 옷을 무늬·모양·색까지 그대로 입혀요(참고 캐릭터의 얼굴·머리·몸은 가져오지 않아요)","[의상 입히기] 정밀 입히기를 고르면 PC 에 필요한 모델이 있는지 바로 확인해요 — 있으면 쓰는 모델 이름과 스텝을, 없으면 무엇이 빠졌는지와 받을 곳을 보여 줘요(GGUF 판·Lightning 을 미리 섞은 판도 알아보고, 여럿이면 가벼운 것을 골라요)","[의상 입히기] 모델이 없을 때 실행하면 막지 않고 태그 방식으로 뽑되, 왜 그렇게 됐는지 알림으로 알려 줘요","[의상 입히기] 앱을 막 연 상태에서 「옷 읽기」·자동 자르기가 저장된 PC 주소가 아닌 기본 주소로 가서 실패하던 것을 고쳤어요","[의상 입히기] 「연결 확인」에 성공하면 정밀 입히기 준비물도 그 자리에서 다시 확인해요 · 큰 모델이라 결과를 더 오래(약 30분까지) 기다려요"]},{"version":"v9.205.1","date":"2026-10-11","time":"","tag":"fix","items":["[내부] 검사 정비 — 2초짜리 정적 검사(버전 맞춤·백업 키 누락·스크립트 문법 등)를 검사 묶음과 GitHub 에 붙였고, 가끔 헛실패하던 🎲 검사와 늘 통과하던 검사 두 개를 바로잡았습니다. 앱 동작은 그대로입니다."]},{"version":"v9.205.0","date":"2026-10-11","time":"","tag":"feat","items":["[새 테마] <b>👗 의상 입히기</b>를 추가했습니다 — 참고 이미지에서 <b>옷만</b> 가져와, 칩으로 고른 몸에 입혀 새로 그립니다. 그 캐릭터를 따라 그리는 게 아니라 옷만 가져와요. 레이아웃 선택기의 「의상 입히기」나 Anima 화면 맨 위의 「🎨 편집 / 👗 의상 입히기」 단추로 바꿉니다.","[의상 입히기] 참고 이미지를 넣고 「🔍 옷 읽기」(또는 바로 실행)를 누르면 <b>옷 태그만</b> 칩으로 보여 줍니다 — 머리·눈·얼굴·몸·배경 태그는 빼요. 칩을 누르면 빠지고, 칸에 적고 Enter 면 더해집니다. 아동을 연상시키는 옷 태그는 받지 않습니다.","[의상 입히기] <b>인물</b>은 성별(여성·남성·여성스러운 남성) · 나이(<b>20대부터, 성인만</b>) · 키 · 체형 · 골반·허벅지 · 머리색·길이·모양 · 눈 색과 그림 비율을 고릅니다. 가슴·후타·표정·포즈 등 기존 옵션도 그대로 쓰고, 노출 교체 칩은 이 방식에선 숨깁니다.","[의상 입히기] 참고 그림을 직접 참고하지 않고 <b>글로만</b> 그려서 참고 캐릭터의 얼굴·머리가 섞이지 않습니다. 무늬를 더 닮게 하고 싶으면 「옷 그림 참고」를 약하게/중간으로 켜 보세요(캐릭터가 조금 섞일 수 있어요). 공유로 넣으면 옷을 읽고 바로 한 장 뽑습니다.","[Anima] 화면 맨 위 설명 줄 자리에 방식 전환 단추를 넣어 머리 줄이 오히려 낮아졌습니다."]},{"version":"v9.204.1","date":"2026-10-11","time":"","tag":"fix","items":["[속도] 결과가 한 장 올 때마다 화면이 <b>0.3~0.7초 멈추던 것</b>을 고쳤습니다 — 비교 칸에 원본 사진을 통째로(수 MB) 다시 그리고 있었어요. 이제 보여 주기는 축소본으로 하고, 생성·크게 보기에는 원본을 그대로 씁니다.","[속도] Anima 를 열 때 <b>쓸데없이 0.25초 기다리던 것</b>을 없앴습니다. 공유·끌어다 놓기로 폰 사진을 넣을 때 '그릴 수 있는 그림인지' 확인을 가볍게 바꿔 덜 멈춥니다.","[속도] 처음 메뉴를 열 때 화면이 잠깐 멈춘 뒤에야 메뉴가 뜨던 것 — 이제 메뉴가 먼저 뜹니다. 앱을 열 때마다 앱 파일을 저장소에 다시 쓰던 것도 멈췄습니다(바뀐 게 있을 때만 씁니다).","[Anima] 「전체 비우기」는 이제 <b>🗑 정리를 눌렀을 때만</b> 보입니다 — 실수로 누르기 어려워지고, 폰에서 갤러리 머리 줄이 한 줄 줄었어요.","[화면] 아이콘 글꼴을 못 받아 상단바·크게 보기 단추가 <b>빈 네모로 보이던 것</b> — 이제 ☰ · ☀ · ✕ 같은 기호로 대신 보여 줍니다."]},{"version":"v9.204.0","date":"2026-10-11","time":"","tag":"fix","items":["[안전] <b>지우기 확인창에서 Enter 가 늘 「삭제」를 누르던 것</b>을 고쳤습니다 — 「취소」에 초점을 둬도 Enter 면 지웠고, Enter 를 꾹 누르면 3단계 전체 초기화까지 통과했어요. 이제 처음 초점은 「취소」에 있고, Enter 는 초점 받은 버튼만 누릅니다.","[Anima] <b>Ctrl+V 로 그림 붙여넣기가 처음부터 안 되던 것</b>을 고쳤습니다. 다른 화면과 오가면 ←/→ 폴더 넘기기가 <b>한 번에 여러 칸씩 건너뛰던 것</b>도 고쳤습니다.","[Anima] 매번 뜨던 <b>「저장 공간이 부족해 '이전 원본' 목록을 0장으로 줄였어요」는 거짓 경고</b>였습니다 — 그 탓에 이전 원본 목록이 늘 비어 있었어요. 이제 진짜로 저장이 실패할 때만 줄이고 알립니다.","[폰] <b>알림이 상단바를 덮어 메뉴가 안 눌리던 것</b>을 고쳤습니다 — 알림은 이제 상단바 바로 아래에 뜹니다. 뒤로가기는 <b>열린 상단 메뉴·하단바 팝업부터 닫습니다</b>(예전엔 열린 채 '한 번 더 누르면 나갑니다'가 떴어요).","[폰] 연속 생성이나 Anima 대기열이 도는 동안 <b>화면이 저절로 꺼지지 않게</b> 했습니다 — 꺼지면 다음 장을 못 보내 멈췄어요. 다 끝나면 바로 원래대로 돌아갑니다.","[Anima] 하단바의 ▾·⬓ 버튼이 <b>큰 글씨·좁은 폭에서 화면 밖으로 밀려나던 것</b>, 「프롬프트」 접기 화살표가 너무 작아 안 보이던 것(이제 「접기 ▴」 글자), 빈 화면에서 눌러도 아무 일 없던 「결과만 보기」 버튼, 한국어가 낱말 가운데서 끊기던 것을 고쳤습니다.","[Anima] 상단바 📨 버튼이 Anima 와 상관없는 클래식 전송 창을 열던 것을 고쳤습니다 — 이제 <b>Anima 의 ComfyUI 연결 카드</b>를 엽니다. 라이트 테마에서 색 칩 글자가 배경과 거의 같아 안 읽히던 것도 진하게 바꿨습니다.","[생성] 대기열의 한 장을 중지할 때 <b>그 장만 콕 집어</b> 멈춥니다(예전엔 그 순간 도는 다른 장이 죽을 수 있었어요). 연결이 끊겨 취소가 안 됐으면 <b>'취소했다'고 하지 않습니다</b>. 원본 분석(태그 읽기)·자동 자르기 감지는 대기열 <b>맨 앞</b>에 끼워 연속 생성 중에도 시간 초과가 안 납니다.","[이미지 변환·비교] 끌어다 놓은 그림이 <b>종류 표시가 없으면 아무 말 없이 버려지던 것</b>을 고쳤습니다(Anima 와 같은 기준) — 그림이 아니면 이유를 알려 줍니다.","[보안] 이름에 따옴표가 든 설정·파일이 <b>화면에 코드를 끼워 넣을 수 있던 구멍</b>을 막았고, 백업 불러오기는 <b>내보낼 때 담는 설정만</b> 받습니다. 「HTML 저장(현재 설정)」 파일에는 <b>PC 종료 토큰을 빼고</b> 담습니다. 결과 목록이 저장 공간 부족 때 몰래 지워지지 않게 브라우저에 <b>보존을 요청</b>합니다.","[속도] 앱을 열거나 공유로 들어올 때마다 <b>앱 파일 전체(약 650KB)를 다시 받던 것</b>을 '바뀌었나'만 묻도록 바꿨습니다 — 안 바뀌었으면 거의 0바이트입니다.","[키보드·접근성] PC 에서 Tab 으로 옮길 때 <b>어디에 있는지 테두리가 보입니다</b>. Ctrl+K 명령창에서 내보내기·불러오기 등이 Anima 에서 안 열리던 것, 스튜디오 「간편 조합」 탭 글자가 파랑 위 초록이라 안 보이던 것을 고쳤습니다."]},{"version":"v9.203.2","date":"2026-10-07","time":"","tag":"fix","items":["[공유] 빈 공유 안내의 <b>len= 이 '?' 로 나오던 것</b>을 고쳤습니다 — 크롬이 길이 머리글을 안 붙여 보내요. 이제 실제로 받은 바이트를 직접 세고, 아주 짧으면 몸통 글자까지 보여 줍니다."]},{"version":"v9.203.1","date":"2026-10-07","time":"","tag":"fix","items":["[공유] 공유가 빈 채로 왔을 때 안내의 「받은 것」에 <b>크롬이 실제로 보낸 바이트 수</b>를 적습니다(예: len=44). 수십 바이트면 크롬 안에서 파일이 빠진 것이고, 몇 MB 인데 비었다면 앱 쪽 문제예요 — 어느 쪽인지 이 숫자로 가릅니다."]},{"version":"v9.203.0","date":"2026-10-07","time":"","tag":"fix","items":["[공유] 공유로 이미지가 안 들어올 때 뜨는 안내 끝에 <b>크롬 정식 빌드 번호와 안드로이드 버전</b>을 함께 보여 줍니다(예: 크롬 154.0.8037.92 · Android 17). 크롬이 어느 빌드에서 고쳤는지 대조하려면 끝자리까지 필요해요 — 안 되면 그 줄을 그대로 알려 주세요.","[공유] 안내 문구를 바로잡았습니다 — 「크롬 153의 오류」가 아니라 <b>「크롬 153부터 설치한 앱에 파일을 안 넘기는 크롬 쪽 오류」</b>예요. 크롬 154로 올려도 같은 증상이 확인됐습니다."]},{"version":"v9.202.0","date":"2026-10-07","time":"","tag":"fix","items":["[전체] <b>안내 글에 &lt;b&gt;·&lt;br&gt; 같은 태그가 글자 그대로 보이던 것</b>을 고쳤습니다 — 공유 실패·HEIC·끌어다 놓기 실패·새 버전 안내·LoRA 경고가 그랬어요. 이제 제대로 굵게·줄바꿈으로 보입니다.","[전체] 알림이 여러 개 쌓여도 <b>「되돌리기」가 달린 알림과 '왜 실패했는지' 알림은 밀려나지 않습니다</b> — 그림을 여러 장 연달아 지우면 첫 장의 되돌리기가 사라졌어요. 두 줄짜리 안내(생성 실패 등)도 줄바꿈이 삽니다.","[공유] <b>공유로 들어온 그림도 끌어다 놓기와 같은 검사</b>를 거칩니다 — HEIC 사진을 공유하면 예전엔 「넣었어요」 뒤에 깨진 원본으로 생성까지 나갔어요. 이제 같은 안내가 뜹니다. 붙여넣기·📋 클립보드도 같은 기준입니다.","[추천] <b>두 프리셋이 같은 태그를 하나는 가중치로, 하나는 그냥</b> 갖고 있을 때 한쪽을 빼면 다른 쪽 태그까지 지워지던 것을 고쳤습니다(젖소 비키니·산타·할로윈 등). <b>「비우기」가 🎲 가 넣은 것을 못 지우던 갈래</b>도 막았습니다.","[스튜디오·클래식] 갤러리가 <b>200장을 넘겨 오래된 것이 빠질 때 화면의 카드가 남아</b> ✕ 가 안 먹고 크게 보기에 깨진 장이 끼던 것을 고쳤습니다. <b>「비우기」 직후 지운 그림의 정보가 되살아나던 것</b>, <b>지우기·되돌리기 중 같은 그림을 두 번 받던 것</b>도 고쳤습니다.","[연속 자동 생성] <b>보내는 사이에 앞 장이 끝나면 성공을 실패로 세던 것</b>을 고쳤습니다 — 세 번 겹치면 연결이 멀쩡한데 「3번 연달아 실패」로 멈췄어요. <b>꾹 누른 뒤 다음에 누른 「빠르게 생성」이 한 번 안 먹던 것</b>도 고쳤습니다.","[백업] <b>이미지 변환·인페인팅의 파이프라인 설정</b>(denoise·wd14·LoRA·fooocus 등)이 백업에 안 담기던 것을 고쳤습니다 — 기기를 옮기면 전부 기본값으로 돌아갔어요. 복구 직후 <b>추천값이 복구한 설정을 덮어쓰던 것</b>도 막았습니다.","[크게 보기] 연결이 끊긴 채 <b>결과가 도착하면 「못 불러옴」 안내가 사라지고 빈 칸만 남던 것</b>을 고쳤습니다. 아직 안 본 칸(60장 밖)도 <b>폰에 받아 둔 축소판</b>을 먼저 씁니다."]},{"version":"v9.201.0","date":"2026-09-23","time":"","tag":"fix","items":["[Anima] <b>「이미지 넣기」에 끌어다 놓아도 안 들어가던 것</b>을 고쳤습니다 — 파랗게 강조는 되는데 놓으면 아무 일도 없었어요. 사진이 <b>종류가 안 적힌 채</b> 오거나 <b>링크로</b> 오면 그냥 버리고 있었습니다. 이제 어떤 모양으로 와도 받고, 못 받으면 <b>왜 못 받았는지</b> 알려 줍니다.","[공유] <b>공유로 이미지가 안 넘어오는 것은 크롬 153(안드로이드)의 오류</b>로 보입니다 — 크롬이 파일을 빼고 빈 채로 넘겨서, 갤러리·크롬 어디서 공유해도 같아요. 크롬이 고치면 저절로 다시 됩니다. 그동안 안내가 <b>「다시 공유해 보세요」 대신 지금 되는 길</b>(복사해서 📋 클립보드 · 화면 나눠 끌어다 놓기)을 알려 줍니다.","[Anima] 폰에서 흔한 <b>HEIC 사진</b>을 넣으면 깨진 채 들어가는 대신 「브라우저가 못 여는 형식」이라고 알려 줍니다."]},{"version":"v9.200.0","date":"2026-09-22","time":"","tag":"fix","items":["[공유] <b>이미지를 공유해도 안 들어가던 것</b>을 고쳤습니다 — 앱은 열리는데 「이미지 넣기」가 비어 있었어요. 앱이 <b>파일 종류(MIME)가 <code>image/…</code> 라고 적혀 온 것만</b> 받고 있었는데, <b>갤러리 앱에 따라 그 칸을 비워 두거나 다른 값으로 보냅니다</b>. 그러면 사진을 통째로 버렸어요.","[공유] 이제 <b>종류가 안 적혀 있어도, 파일 이름이 없어도</b> 받습니다. 어느 칸으로 오든 <b>알맹이가 있는 파일이면 받습니다</b>.","[공유] <b>실패하면 왜 실패했는지 알려 줍니다</b> — 예전엔 아무 말 없이 앱만 열려서 무엇이 잘못됐는지 알 길이 없었어요. 이제 「이미지가 안 들어 있었어요」·「저장 공간이 부족해요」처럼 이유를 말하고, <b>무엇이 왔는지</b>도 함께 보여 줍니다.","[전체] 폰에서 <b>읽어야 하는 안내가 2.2초 만에 사라지던 것</b>을 고쳤습니다 — 띄워 놓고도 못 보는 일이 있었어요."]},{"version":"v9.199.0","date":"2026-09-10","time":"","tag":"fix","items":["[스튜디오·클래식] 갤러리에서 이미지를 지우면 <b>「되돌리기」</b>가 뜹니다 — 폰에서는 ✕ 가 칸 오른쪽 위에 <b>늘 떠 있어서</b> 크게 보려다 잘못 눌러 한 번에 사라졌어요. 프롬프트·시드까지 함께 되살아납니다.","[스튜디오·클래식] <b>「빠르게 생성」을 여러 번 돌리면 메모리가 계속 늘던 것</b>을 고쳤습니다 — 어제 넣은 이미지 캐시가 미리보기 그림을 <b>놓아 주지 않고</b> 있었어요(12장씩 5번 돌리면 60장이 그대로 남았습니다). 이제 창을 닫거나 결과를 비우면 함께 풀립니다."]},{"version":"v9.198.0","date":"2026-09-10","time":"","tag":"fix","items":["[추천] <b>「비우기」를 눌러도 안 지워지던 의상·배경 15개</b>를 고쳤습니다 — 산타걸·메카 무스메·슬라임 걸·드래곤 걸·젖소 비키니·할로윈 3종·치어리더·지하 던전 등입니다. 🎲 가 굴릴 때도 <b>갈아끼워지지 않고 계속 덧붙어</b> 태그가 쌓였어요.","[추천] 원인은 <b>v9.194.0에서 핵심 태그에 붙인 가중치</b>였습니다(<code>(santa costume:1.2)</code> 같은 것). 앱이 그 표기를 한쪽에서만 벗겨 내는 바람에 「이 프리셋은 이제 안 담겨 있다」고 판단했고, 그래서 뺄 대상을 못 찾았습니다. 이름 자체에 괄호가 든 태그(<code>pom pom (cheerleading)</code>)도 같은 이유로 2개 더 있었습니다."]},{"version":"v9.197.0","date":"2026-09-10","time":"","tag":"fix","items":["[스튜디오·클래식] <b>갤러리 이미지를 폰에 받아 둡니다</b> — 지금까지 이 기능은 <b>Anima 편집에만</b> 있었어요. 그래서 갤러리 탭을 열 때마다 최대 200장을 <b>PC 에 다시 물어봤고</b>(PC 가 그때마다 축소판을 새로 굽습니다), <b>ComfyUI 가 꺼지면 목록이 통째로 깨졌습니다</b>.","[스튜디오·클래식] 이제 <b>한 번 본 그림은 두 번째부터 요청 0건</b>이고, <b>연결이 끊겨도 그대로 보입니다</b>. 크게 보기도 같이 됩니다.","[스튜디오·클래식] <b>「빠르게 생성」 미리보기</b>가 새 그림이 도착할 때마다 <b>이미 받은 것까지 전부 다시 받던 것</b>을 고쳤습니다 — 50장을 뽑으면 축소판 요청이 <b>1275건</b> 나갔어요. 이제 장당 1건입니다.","[스튜디오·클래식] 갤러리에서 이미지를 지우거나 <b>「비우기」</b> 하면 받아 둔 그림도 함께 정리합니다."]},{"version":"v9.196.0","date":"2026-09-09","time":"","tag":"fix","items":["[Anima] <b>ComfyUI 가 꺼져 있어도 크게 보기가 됩니다</b> — 예전엔 목록은 멀쩡한데 <b>누르면 깨진 이미지</b>만 떴어요. 갤러리 목록은 폰에 받아 둔 그림을 쓰는데 <b>크게 보기만 그걸 안 쓰고</b> 매번 PC 에 다시 물어보고 있었습니다. 한 번이라도 본 그림은 이제 연결 없이도 보입니다.","[Anima] <b>한 번도 안 본 그림</b>은 폰에 없어서 여전히 못 봅니다. 대신 깨진 아이콘 대신 <b>「PC 의 ComfyUI 가 꺼져 있어요」</b> 라고 이유를 알려 줍니다."]},{"version":"v9.195.0","date":"2026-09-04","time":"","tag":"fix","items":["[전체] <b>폴드를 펼쳐 가로로 들면 메뉴·창이 통째로 비쳐 보이던 것</b>을 고쳤습니다 — 글씨만 남고 뒤 화면이 그대로 보였어요. 창을 <b>불투명하게 바꾸는 조건이 화면 너비만</b> 보고 있었는데, 펼친 폴드 가로는 <b>1104px</b> 라 그 조건에 안 걸렸습니다.","[전체] 이제 <b>너비가 아니라 「손가락으로 쓰는 기기인가」</b>로 판단합니다 — 펼친 폴드도 큰 태블릿도 함께 잡힙니다. <b>흐림 효과를 아예 못 쓰는 브라우저</b>에서도 창이 비치지 않도록 대비를 넣었습니다."]},{"version":"v9.194.0","date":"2026-09-04","time":"","tag":"fix","items":["[추천] <b>의상 프리셋을 정리했습니다 — 206 → 189개</b>. 🎲 가 전체에서 뽑기 시작하면서 쓸모없는 항목이 그대로 낭비가 됐어요. <b>태그가 사실상 같아 굴려도 구분이 안 되던 11개</b>(경기 수영복 3종이 태그가 똑같았습니다)와 <b>태그가 2개뿐이라 굴려도 아무것도 안 바뀌던 5개</b>를 뺐습니다.","[추천] <b>명절 코스튬을 서로 확실히 갈랐습니다</b> — 할로윈 악마·마녀·뱀파이어가 셋 다 같은 태그라 모자만 달랐어요. 이제 <b>라텍스·벨벳·새틴</b>으로 재질과 색이 각각 다릅니다.","[추천] <b>실사에서 뭉개지던 의상을 고쳤습니다</b> — 드래곤걸·슬라임걸·젖소 비키니 등이 <b>몸 자체를 바꾸는 태그</b>를 써서 실사 모델에서 이상하게 나왔어요. 이제 <b>몸은 그대로 두고 의상만</b> 그 컨셉입니다(뿔이 나는 게 아니라 뿔 장식을 쓰고, 비늘이 돋는 게 아니라 비늘 갑옷을 입습니다).","[추천] 핵심 태그에 <b>가중치</b>를 줬습니다 — 예전엔 태그 8개가 전부 같은 무게라 무엇이 중요한지 모델이 몰랐어요."]},{"version":"v9.193.0","date":"2026-09-04","time":"","tag":"feat","items":["[스튜디오·클래식] 연속 자동 생성에 <b>「미리 넣기」</b> 모드가 생겼습니다 — <b>20·50·100장을 대기열에 한꺼번에 넣어 두면 앱을 꺼도 PC 가 끝까지 그립니다</b>. 그림을 만드는 건 브라우저가 아니라 PC 라서, 미리 넣어 두면 앱이 없어도 계속 나옵니다.","[스튜디오·클래식] 모드가 둘입니다 — <b>「따라가며」</b>(지금까지의 동작 · 앱을 켜 둬야 하고 언제든 즉시 멈춤)와 <b>「미리 넣기」</b>(앱을 꺼도 되지만 멈추기 어려움). <b>기본은 따라가며</b>라 예전과 똑같이 동작합니다.","[안전] 미리 넣기는 <b>확인 창을 반드시 거칩니다</b> — 몇 장인지, 대략 얼마나 걸리는지(최근 생성 시간으로 계산), 멈추는 방법, 디스크에 쌓인다는 것까지 알려 줍니다. 🎲 를 안 켰으면 <b>「N장이 시드만 다른 같은 그림이 됩니다」</b>라고 미리 경고합니다.","[안전] <b>넣는 도중에 멈출 수 있습니다</b> — 생성 버튼이 「미리 넣는 중 12/50」으로 바뀌고, 누르면 더 넣지 않습니다. 이미 넣은 것은 그대로 나온다고 함께 알려 줍니다.","[안전] 대기열에 남은 것이 있으면 창 아래에 <b>「대기열 전체 취소」</b>가 항상 보입니다 — 미리 넣기를 되돌리는 유일한 방법이라 숨기지 않았습니다."]},{"version":"v9.192.0","date":"2026-09-04","time":"","tag":"fix","items":["[전체] <b>실수로 뒤로가기를 눌러 앱이 꺼지던 것</b>을 확실히 막았습니다 — 이제 하단에 <b>전용 안내 막대</b>가 뜨고, <b>그 막대가 보이는 동안에만</b> 한 번 더 눌러 나갈 수 있습니다. 막대의 파란 선이 줄어드는 것이 남은 시간입니다.","[전체] 예전엔 일반 알림으로 안내해서 <b>생성 알림에 묻히기 쉬웠고</b>, 안내가 <b>1.8초 / 나갈 수 있는 시간 2.2초</b> 로 어긋나 <b>안내가 사라졌는데도 나가지는 0.4초</b> 가 있었습니다. 이제 둘이 정확히 같습니다(2.6초).","[전체] <b>크게 보기·창이 열려 있을 때는 예전 그대로</b> 뒤로가기 한 번에 바로 닫힙니다 — 안내는 <b>정말 앱을 나가는 순간에만</b> 뜹니다.","[전체] 안내 막대는 <b>하단 바 위에</b> 뜨고 아래 버튼을 가로막지 않습니다."]},{"version":"v9.191.0","date":"2026-09-04","time":"","tag":"feat","items":["[스튜디오·클래식] <b>연속 자동 생성</b>이 생겼습니다 — <b>생성 버튼을 꾹 누르면</b>(0.5초, PC는 우클릭) 창이 뜨고, 켜면 <b>버튼을 안 눌러도 그림이 계속 나옵니다</b>. 한 장이 끝나는 즉시 다음 장을 대기열에 넣어 PC가 쉬지 않습니다.","[스튜디오·클래식] <b>🎲 와 짝입니다</b> — 추천에서 의상·배경 🎲 를 켜 두면 <b>매번 다른 옷·배경</b>으로 계속 뽑힙니다. 🎲 를 안 켰으면 창에서 노란색으로 알려 줍니다(안 켜면 같은 프롬프트로 시드만 바뀝니다).","[스튜디오·클래식] <b>대기열을 몇 장 채워 둘지</b>(1·2·3장)와 <b>몇 장까지 뽑을지</b>(무제한·20·50·100)를 고를 수 있습니다. 원격으로 쓰면 2~3장이 촘촘하지만 <b>멈춤 반응이 그만큼 느려집니다</b>.","[스튜디오·클래식] 켜면 <b>모든 생성 버튼이 「연속 생성 중…」으로 바뀝니다</b> — 어디서든 누르면 멈춥니다. <b>멈춰도 대기열에 남은 것은 마저 나옵니다</b>.","[안전] <b>새로고침하거나 앱을 껐다 켜면 반드시 꺼집니다</b> — 모르는 사이에 계속 뽑히는 일이 없습니다. 연결이 끊겨 <b>3번 연달아 실패하면 스스로 멈추고</b>, Anima·이미지 변환으로 옮겨도 꺼집니다.","[안전] <b>화면을 켜 둬야 계속 돌아갑니다</b> — 폰이 잠기면 브라우저가 멈춰 세웁니다(웹 제약). 그림은 PC 의 ComfyUI 폴더에 계속 쌓이니 오래 켜 두면 용량을 확인하세요."]},{"version":"v9.190.0","date":"2026-09-04","time":"","tag":"fix","items":["[스튜디오·클래식] <b>이미지가 1장뿐일 때 크게 보면 자리가 밀리던 것</b>을 고쳤습니다 — 첫 장을 뽑고 크게 본 채로 다음 장을 기다리는 게 제일 흔한 쓰임인데, 하필 거기서 <b>1/1 → 2/2</b> 로 밀려 새 그림을 다시 넘겨야 했어요. 이제 <b>2장 이상일 때와 똑같이</b> 그 자리에 갈아끼워집니다.","[추천] <b>🎲 로 새로 뽑힌 것이 화면에 안 보이던 것</b>을 고쳤습니다 — 추천 창을 열어 둔 채 생성하면 프롬프트는 바뀌는데 <b>켜진 칸이 하나도 안 보였어요</b>. 보여 주던 후보 12개 밖에서 뽑히면 그 칸이 아예 없었기 때문입니다. 이제 새로 뽑힌 것이 <b>맨 위에 켜진 채로</b> 나타납니다.","[추천] <b>축을 비웠는데 생성하면 다시 채워지던 것</b>을 고쳤습니다 — 이제 <b>「비우기」를 누르면 그 칸의 🎲 도 함께 꺼집니다</b>. 다시 굴리고 싶으면 🎲 를 다시 켜세요."]},{"version":"v9.189.0","date":"2026-09-03","time":"","tag":"feat","items":["[스튜디오·클래식] <b>결과를 크게 본 채로 생성해도 보던 자리가 안 밀립니다</b> — 제일 최신(맨 앞) 이미지를 보고 있으면 <b>그 자리에 새 이미지가 갈아끼워집니다</b>. 예전엔 <b>1/5 → 2/6</b> 으로 밀려 새로 뽑은 그림을 보려면 다시 넘겨야 했어요. <b>Anima 편집</b>과 같은 방식입니다.","[스튜디오·클래식] <b>옛 이미지를 열어 놨으면 그 그림을 계속 봅니다</b> — 자리 번호만 밀립니다. 옆으로 넘겨 놓은 동안에도 그대로고, <b>맨 앞으로 돌아오면</b> 다시 갈아끼워집니다.","[스튜디오·클래식] <b>완성된 이미지가 크게 보기에 바로 안 들어오던 것</b>도 고쳤습니다 — 생성 단계 미리보기를 받은 경우 최종 이미지가 갤러리에만 들어가고 크게 보기는 갱신되지 않았어요."]},{"version":"v9.188.0","date":"2026-09-03","time":"","tag":"feat","items":["[스튜디오·클래식] <b>생성할 때마다 의상·배경이 저절로 바뀝니다</b> — 「추천」 패널의 각 칸 머리에 <b>🎲</b> 버튼이 생겼습니다. 켜 두면 <b>생성을 누를 때마다 그 칸이 새로 뽑힙니다</b>.","[스튜디오·클래식] <b>칸마다 따로 켭니다</b> — 의상·배경만 켜 두면 인물·화풍은 고정된 채 그 둘만 매번 달라집니다.","[스튜디오·클래식] 기존 <b>🔄(다른 제안)</b> 은 그대로입니다 — 그건 <b>보이는 후보만</b> 새로 뽑고, <b>🎲</b> 는 <b>담긴 것 자체</b>를 갈아끼웁니다.","[스튜디오·클래식] 무엇이 뽑혔는지 생성할 때 알려 줍니다. 「빠르게 생성」은 <b>누를 때 한 번</b> 뽑아 그 장들이 함께 씁니다.","[스튜디오·클래식] 노출 칸은 부위별로 고르는 곳이라 🎲 가 없고, <b>이미지 변환·인페인팅에서는 굴리지 않습니다</b>(원본을 분석해 채운 태그가 어긋나지 않게)."]},{"version":"v9.187.0","date":"2026-09-03","time":"","tag":"feat","items":["[Anima] <b>폰에서 결과를 크게 볼 수 있습니다</b> — 「③ 결과 · 비교」 제목 줄 오른쪽 끝의 <b>작은 칸 버튼</b>을 누르면 원본 프레임이 접히고 결과가 칸을 통째로 씁니다. 390px 화면 실측으로 <b>158 → 328px (2.1배)</b>.","[Anima] 버튼 모양이 지금 상태를 그대로 보여 줍니다 — <b>두 칸</b>이면 원본과 나란히, <b>한 칸</b>이면 결과만. 고른 상태는 기억되고 백업·복구에도 함께 담깁니다.","[Anima] 원본은 사라지지 않습니다 — <b>결과를 크게 보고 좌우로 밀면</b> 맨 왼쪽에 그대로 있고, 「① 이미지 넣기」의 미리보기를 눌러도 크게 볼 수 있어요.","[Anima] 좌우 <b>2단</b>일 때는 원본이 이미 왼쪽 칸에 있으므로 이 버튼이 나오지 않습니다."]},{"version":"v9.186.0","date":"2026-08-26","time":"","tag":"fix","items":["[Anima] <b>갤러리 썸네일 크기 슬라이더가 안 먹던 것</b>을 고쳤습니다 — 끌어도 칸 크기가 그대로였어요. 갤러리를 <b>격자로 그리도록 바꾼 뒤</b>로 슬라이더가 <b>더 이상 쓰지 않는 값</b>을 건드리고 있었습니다. 이제 끄는 즉시 칸이 커지고 작아집니다."]},{"version":"v9.185.0","date":"2026-08-26","time":"","tag":"fix","items":["[Anima] <b>피부색이 잘 안 붙던 이유 하나를 찾았습니다</b> — 투명 배경을 <b>흰색</b>으로 채우면 거의 다 붙는데, <b>회색·검정</b>이면 자주 실패합니다(직접 뽑아서 확인). 기본은 원래 흰색인데, <b>한 번 바꾸면 그 설정이 계속 저장돼서</b> 모르는 채로 계속 실패할 수 있었어요.","[Anima] 이제 <b>투명 배경 색을 고르는 자리에 바로 알려 줍니다</b> — 흰색이 아니면 노란 글씨로 경고가 뜹니다. 피부색이 안 붙으면 여기부터 확인해 보세요."]},{"version":"v9.184.0","date":"2026-08-26","time":"","tag":"feat","items":["[Anima] <b>화면을 좌우 2단으로 나눌지 직접 고를 수 있습니다</b> — 상단 <b>메뉴 → 화면 → 「화면 나누기」</b>. 누를 때마다 <b>자동 → 항상 2단 → 항상 1단</b> 으로 바뀌고, 지금 무엇인지 메뉴에 그대로 보입니다.","[Anima] 태블릿처럼 넓은 화면에서 <b>2단이 싫은데 풀 수가 없던 문제</b>가 해결됩니다. 반대로 폰에서도 <b>「항상 2단」</b> 으로 쓸 수 있어요.","[Anima] 기본은 <b>자동</b>이라 지금까지와 똑같이 동작합니다. 고른 설정은 기억되고 백업·복구에도 함께 담깁니다."]},{"version":"v9.183.0","date":"2026-08-26","time":"","tag":"fix","items":["[Anima] <b>짧은 시간에 여러 장을 공유하면 한 장이 씹히던 것</b>을 고쳤습니다 — 공유받은 이미지를 <b>항상 같은 자리에 덮어쓰고</b> 있어서, 앞 장이 뜨는 사이 뒷 장이 덮으면 한 장이 통째로 사라졌어요. 이제 <b>공유마다 자기 자리</b>를 쓰고, 앱이 뜰 때 밀린 것을 <b>전부 오래된 순서대로</b> 처리합니다.","[Anima] <b>두 번째부터 안 뽑히던 것</b>도 고쳤습니다 — 대기열이 차 있으면 자동 생성을 건너뛰게 돼 있었는데, 연속으로 공유하면 두 번째부터 전부 여기서 걸렸어요. 이제 <b>줄을 세워 차례로 뽑습니다</b>.","[Anima] 여러 장이 들어오면 <b>「공유받은 이미지 3장을 차례로 뽑습니다」</b> 처럼 알려 줍니다."]},{"version":"v9.182.0","date":"2026-08-26","time":"","tag":"feat","items":["[Anima] <b>크게 보기에서 오른쪽으로 계속 넘길 수 있습니다</b> — 예전엔 그 원본으로 뽑은 것만 들어 있어서, 1장이면 <b>2/2</b> 에서 더 못 넘어갔어요. 이제 그 원본 묶음이 끝나면 <b>최근에 뽑은 결과들이 원본과 상관없이 이어집니다</b>.","[Anima] <b>앞쪽 차례는 그대로입니다</b> — 맨 왼쪽이 원본이고, 그다음이 그 원본으로 뽑은 것들입니다. 원본보다 더 왼쪽으로는 넘어가지 않아요.","[Anima] 이어진 구간은 캡션에 <b>「다른 원본」</b>이라고 표시해서 어디서부터 남의 것인지 보입니다. 같은 그림이 두 번 나오지 않게 걸러냅니다."]},{"version":"v9.181.0","date":"2026-08-26","time":"","tag":"fix","items":["[Anima] <b>「전체 비우기」에 확인 창을 넣었습니다</b> — 한 번 잘못 누르면 <b>확인도 없이 결과가 전부 사라졌어요</b>. 이제 몇 장을 지우는지 보여 주고 되돌릴 수 없다고 알려 줍니다. <b>ComfyUI 가 PC 에 저장해 둔 원래 그림 파일은 지워지지 않습니다</b> — 앱이 들고 있던 목록만 사라집니다.","[Anima] <b>공유하고 돌아왔을 때 새 결과가 보던 자리에 안 들어오던 것</b>을 고쳤습니다 — 결과를 크게 본 상태(원본과 나란히 볼 때)에서는 결과가 목록의 <b>두 번째 자리</b>라, 앱이 “제일 최신을 보는 중”이 아니라고 잘못 판단했어요. 이제 자리가 아니라 <b>그림 자체</b>로 판단해서, 새로 나온 결과가 <b>보고 있던 그 자리에 그대로</b> 들어옵니다."]},{"version":"v9.180.0","date":"2026-08-26","time":"","tag":"fix","items":["[전체] <b>뒤로가기를 한 번 눌렀는데 앱이 그대로 꺼지던 것</b>을 고쳤습니다 — 이제 <b>「한 번 더 누르면 앱이 닫혀요」</b> 안내가 뜨고, 2초 안에 한 번 더 눌러야 나갑니다. 크게 보기나 창이 열려 있을 때는 <b>예전처럼 그것만 닫힙니다</b>.","[Anima] <b>화면을 반반으로 나눠 쓸 때 공유하면 크게 본 창이 그냥 꺼지던 것</b>을 고쳤습니다 — 멀티윈도우에서는 프롬프트 랩이 계속 보이는 상태라 <b>‘앱을 벗어남’ 신호가 안 와서</b> 보던 자리를 적어 두지 못했어요. 이제 크게 보기를 열거나 넘길 때마다 <b>그때그때 적어 둡니다</b>.","[Anima] 그래서 <b>오른쪽에 프롬프트 랩(크게 보기) · 왼쪽에 갤러리</b>를 띄워 놓고 공유하는 방식이 그대로 됩니다 — 보던 결과가 크게 본 채로 돌아오고, 이어서 나온 새 결과가 그 자리에 뜹니다."]},{"version":"v9.179.0","date":"2026-08-26","time":"","tag":"fix","items":["[Anima] <b>넓은 화면에서 원본이 두 번 보이던 것</b>을 고쳤습니다 — 왼쪽에 원본이 크게 있는데 오른쪽 「결과·비교」에도 작게 또 떠서, 그 중복이 <b>결과 칸을 반으로 갈랐어요</b>. 이제 오른쪽은 결과가 통째로 씁니다 — <b>186 → 390px (2.1배)</b>.","[Anima] 구조를 <b>왼쪽 = 기준 · 오른쪽 = 나온 것</b>으로 나눴습니다. <b>🔒 시드 고정</b> 그림도 왼쪽 칸으로 내려가고요. 그래서 <b>잠그든 안 잠그든 결과 크기가 늘 같습니다</b> — 시드를 잠글 때 화면이 튀지 않아요.","[Anima] <b>폰(한 줄 화면)은 예전 그대로입니다.</b> 거기서는 결과를 볼 때 원본이 옆에 있어야 위로 올라가지 않고 바로 비교되니까요. 폴드를 접었다 펴면 <b>앱을 다시 열지 않아도</b> 자리가 알아서 옮겨집니다.","[Anima] <b>「🔌 ComfyUI 연결」 카드가 맨 위 자리를 차지하던 것</b>을 없앴습니다 — 주소는 한 번 넣으면 건드릴 일이 거의 없는데 늘 위에 있었어요. 이제 <b>주소가 저장돼 있으면 「고급 설정」 안으로 들어갑니다</b>. 맨 위는 바로 <b>「이미지 넣기」</b>부터 시작해요.","[Anima] 주소를 아직 안 넣었으면(첫 설치) 예전처럼 맨 위에 그대로 뜹니다 — 넣을 곳을 못 찾는 일은 없습니다. 주소·[연결 확인]은 「고급 설정」을 펼치면 언제든 쓸 수 있어요."]},{"version":"v9.178.0","date":"2026-08-13","time":"","tag":"feat","items":["[Anima] <b>하단 바의 옵션 줄을 접을 수 있습니다</b> — 실행 줄의 <b>▾ 버튼</b>을 누르면 의상·표정·그룹 버튼 줄이 접히고 <b>실행 버튼만 남습니다</b>. 폴드 겉화면 가로 기준으로 바가 <b>190 → 70px</b>로 낮아져 그림 보는 자리가 그만큼 넓어집니다.","[Anima] <b>접어도 바로 뽑을 수 있습니다</b> — 실행 버튼과 손잡이, 위치 버튼은 그대로 남습니다. 다시 누르면 원래대로 펼쳐져요.","[Anima] <b>펼친 화면에서 왼쪽 칸과 겹치던 문제</b>에 쓰기 좋습니다 — 좌우 2단일 때는 옵션이 왼쪽에 다 있으니 아래는 접어 두면 화면을 훨씬 넓게 쓸 수 있어요.","[Anima] 바 위치(아래·왼쪽·오른쪽)와 <b>따로 기억됩니다</b> — 어느 위치에서든 접을 수 있고, 새로고침해도 남고, 백업·복구에도 함께 담깁니다."]},{"version":"v9.177.0","date":"2026-08-13","time":"","tag":"feat","items":["[Anima] <b>하단 바 위치를 직접 고를 수 있습니다</b> — 바에 있는 <b>⬓ 버튼</b>을 누르면 <b>아래 → 오른쪽 → 왼쪽 → 아래</b> 순으로 돕니다. 버튼 모양이 지금 위치를 그대로 보여 줘요(⬓ 아래 · ◨ 오른쪽 · ◧ 왼쪽).","[Anima] 옆으로 세우면 바가 <b>세로 공간을 전혀 안 먹습니다</b> — 폴드 겉화면을 가로로 들면 내용에 남는 세로가 <b>150px → 340px</b>이 됩니다. 펼친 화면에서 좌우 2단으로 볼 때도 아래 바가 겹치지 않아 훨씬 넓게 쓸 수 있어요.","[Anima] <b>화면 크기로 알아서 바꾸던 것을 없앴습니다.</b> 앞서 두 번이나 기기가 문턱에 안 걸려 안 바뀌는 일이 있었어요(폴드는 펼쳐도 884px입니다). 이제 <b>고르신 대로만</b> 하고, 화면이 좁아져도 임의로 되돌리지 않습니다.","[Anima] 고른 위치는 기억되고 <b>백업·복구에도 함께 담깁니다.</b> 기기를 옮겨도 그대로예요."]},{"version":"v9.176.0","date":"2026-08-12","time":"","tag":"fix","items":["[Anima] <b>이미지를 공유로 보낼 때마다 보던 화면이 사라지던 것</b>을 고쳤습니다 — 결과를 <b>크게 본 상태</b>에서 다른 앱의 이미지를 공유하면, 돌아왔을 때 그 창이 닫히고 목록 맨 위로 튕겼어요. 이제 <b>보던 그 결과가 크게 본 채로 그대로</b> 돌아옵니다.","[Anima] 게다가 <b>공유 뒤 자동으로 생성된 새 결과가 지금 보고 있는 그 자리에 바로 뜹니다</b> — 결과를 보려고 창을 닫고 목록에서 다시 찾아 들어갈 필요가 없어요. (제일 최신 결과를 보고 있었을 때만 이렇게 동작합니다. 뒤로 넘겨 옛 결과를 보고 있었으면 그 그림을 계속 보여 줍니다.)","[Anima] 크게 보기를 <b>닫고</b> 나갔다면 공유로 들어와도 창이 저절로 열리지 않습니다. 그냥 앱을 여는 경우에도 마찬가지예요 — 공유로 돌아왔을 때만 되살립니다.","[점검] 안드로이드 공유는 웹 표준상 <b>앱을 통째로 새로 여는 방식</b>이라 새로고침 자체는 없앨 수 없습니다(서비스워커가 문서를 하나 돌려줘야 해요). 그래서 <b>보이는 것을 되돌려</b> 티가 안 나게 하는 쪽으로 갔습니다."]},{"version":"v9.175.0","date":"2026-08-12","time":"","tag":"feat","items":["[Anima] <b>폰을 가로로 들면 하단 바가 옆으로 섭니다.</b> 폴드 겉화면을 가로로 들면 위아래 바가 <b>화면의 62%</b>를 먹어서 그림이 거의 안 보였어요(내용에 남는 세로가 150px 뿐이었습니다). 이제 바를 오른쪽에 세워서 <b>세로가 340px</b>로 늘었습니다.","[Anima] <b>레일을 왼쪽/오른쪽 중에 고를 수 있습니다</b> — 레일 아래쪽 <b>⇄</b> 버튼을 누르면 반대쪽으로 옮겨가고, 그대로 기억합니다. 기본은 오른손 엄지가 닿는 오른쪽입니다.","[Anima] 레일에서는 <b>실행과 그룹 버튼 6개가 스크롤 없이</b> 다 보입니다. 표정 칩 줄은 <b>「표정·포즈」를 누르면 뜨는 창</b>으로 들어갔고, 그 창은 레일에 눌리지 않게 <b>옆으로 넓게</b> 열립니다.","[Anima] 세로로 되돌리면 <b>예전 하단 바 그대로</b>입니다 — 가로일 때만 바뀝니다.","[점검] 판정을 <b>화면 폭이 아니라 높이</b>로 겁니다 — 문제는 넓은 게 아니라 <b>낮은 것</b>이라서요. 폭으로 걸면 지난번 폴드에서 겪은 것(문턱을 못 넘어 안 바뀜)을 그대로 반복하게 됩니다. 기기 폭은 계속 바뀌지만 화면이 낮다는 조건은 안 변합니다."]},{"version":"v9.174.0","date":"2026-08-12","time":"","tag":"fix","items":["[Anima] <b>폴더블(갤럭시 Z 폴드)에서 펼쳐도 화면이 안 바뀌던 문제</b>를 고쳤습니다 — 좌우 2단으로 넓게 쓰는 기준이 <b>1000px</b>이었는데 폴드는 <b>펼쳐도 884px</b>이라 그 문턱을 못 넘고 있었어요. 기준을 <b>820px</b>로 낮춰서, 이제 펼치면 <b>왼쪽 설정 · 오른쪽 결과</b>로 나뉩니다.","[Anima] <b>앱을 다시 열지 않아도</b> 펼치는 즉시 바뀌고, 접으면 원래대로 돌아옵니다. 접었다 폈다를 반복해도 안 깨집니다.","[Anima] 칸이 좁아지면서 <b>가슴 6단계가 두 줄로 밀리지 않는지</b> 폭 5종에서 실측했습니다 — 제일 좁은 820px에서도 왼쪽 칸이 385px라 <b>한 줄로 들어갑니다</b>.","[점검] 이걸 못 잡았던 이유도 고쳤습니다 — 화면 크기 검사가 <b>850~960px 구간을 통째로 건너뛰고</b> 있었는데(폴드 펼친 폭이 정확히 거기입니다), 이제 그 구간을 함께 봅니다. 그리고 예전 검사는 <b>폭마다 앱을 새로 열어서</b> 쟀는데, 폴드는 <b>열려 있는 화면의 폭이 바뀌는</b> 것이라 성격이 달라요. 실제로 접었다 폈다 하는 검사를 새로 넣었습니다."]},{"version":"v9.173.0","date":"2026-08-11","time":"","tag":"fix","items":["[Anima] <b>결과 사진 로딩을 대폭 손봤습니다.</b> 갤러리를 열면 사진 한 장마다 <b>PC에 두 번씩</b> 요청이 나가고 있었어요 — 화면에 거는 것 한 번, 캐시에 담는 것 한 번. 이제 <b>딱 한 번만</b> 받아서 그걸 화면에도 쓰고 캐시에도 넣습니다.","[Anima] <b>한 번 본 사진은 다시 안 받습니다.</b> 예전엔 캐시에 담아 놓고도 갤러리를 다시 열면 <b>또 네트워크에서</b> 받아 왔어요. 결과 120장으로 재 보니 두 번째 방문에 나가던 요청이 <b>120건 → 0건</b>이 됐습니다.","[Anima] <b>썸네일 주소는 PC가 요청받을 때마다 사진을 다시 굽습니다</b> — 그림 만드는 그 PC의 힘을 갈라 쓰는 거라, 갤러리를 훑는 동안 생성이 느려지고 있었어요. 이제 <b>한 번에 4장씩만</b> 천천히 받아 생성을 방해하지 않습니다.","[Anima] <b>사진이 뜨면서 목록이 밀리던 것</b>을 없앴습니다 — 칸 자리를 <b>먼저 잡아 두고</b> 사진을 나중에 넣습니다. 누르려던 사진이 딴 걸로 바뀌지 않아요. 한 번 뜬 사진은 크기를 기억해 다음부터 칸이 정확히 맞습니다.","[Anima] <b>화면 근처에 온 사진만</b> 받습니다 — 결과가 500장이어도 열자마자 통째로 받지 않아, 폰에서 원격으로 볼 때 회선이 막히지 않습니다.","[점검] 회사 방화벽 등으로 <b>캐시를 못 쓰는 환경에서도 사진은 그대로 보이도록</b> 예전 방식으로 되돌아가게 해 두었고, 이 상황까지 상시 검사에 넣었습니다."]},{"version":"v9.172.0","date":"2026-08-06","time":"","tag":"fix","items":["[전체] <b>앱 내려받는 크기를 10% 줄였습니다</b> (637 → 575KB) — 업데이트 내역이 372개나 쌓여 그것만 문서의 11%였어요. 앱에는 <b>최근 60개</b>만 싣고, 그 이전은 내역 창의 <b>[예전 내역 더 보기]</b>를 눌렀을 때 받아옵니다. <b>기록은 하나도 안 지웠습니다.</b>","[Anima] 앱을 열 때 하단 바 표정 줄 폭을 재느라 <b>화면 그리기를 한 번 더 하게 만들던 것</b>을 없앴습니다 — 이제 그림이 나온 뒤에 재고, 같은 줄이면 다시 재지 않습니다.","[점검] 부팅 시간을 <b>4배 느린 폰 기준으로 실측</b>했습니다 — 첫 글자 0.4초 / 화면 준비 1.7초. 내역과 클래식 코드를 통째로 들어내 봐도 <b>준비 시간은 그대로였습니다</b>(브라우저가 문서를 읽는 시간이라 앱 코드로는 못 줄입니다). 그래서 시간이 아니라 <b>크기</b>를 줄이는 쪽으로 갔습니다."]},{"version":"v9.171.0","date":"2026-08-06","time":"","tag":"fix","items":["[전체] <b>인터넷이 느리거나 끊겼을 때 상단바 버튼이 쪼그라들어 못 누르던 문제</b>를 고쳤습니다 — 아이콘 그림이 인터넷에서 따로 오는데, 그게 안 오면 버튼이 <b>22×18</b>까지 줄어들었어요. 이제 아이콘이 없어도 <b>누를 자리가 남습니다</b>.","[전체] <b>손가락으로 쓰는 기기에서 버튼이 커집니다</b> — 상단 테마·메뉴 버튼 <b>40×40</b>, 도움말 ? 버튼은 <b>겉모습은 그대로 두고 누르는 범위만</b> 넓혔습니다. PC 화면은 지금 그대로입니다.","[Anima] 옵션 칩이 폰에서 <b>27 → 37px</b>로 높아져 누르기 편해졌습니다. <b>가로 폭은 안 건드려서</b> 가슴 6단계는 여전히 한 줄에 들어갑니다.","[점검] 폭 9종 × 화면 5종(폰 320px ~ PC 1920px)을 전수 측정했습니다 — <b>가로로 삐져나오는 곳은 한 군데도 없었습니다.</b> 이 측정을 상시 검사로 넣어 두었습니다."]},{"version":"v9.170.0","date":"2026-08-06","time":"","tag":"fix","items":["[클래식·스튜디오] <b>LoRA 가 가끔 안 먹던 문제</b>를 잡았습니다 — <b>「내가 쓴 순서 유지(메모장 모드)」를 켜 두면</b> 트리거 워드가 프롬프트 뒤쪽에 남아, 앞 75토큰 밖으로 밀려 LoRA 가 약하게 걸렸어요. 이제 <b>보낼 때만</b> 트리거를 앞으로 올립니다 — <b>화면에 쓰신 글은 그대로</b>입니다.","[클래식·스튜디오] 트리거가 <b>이미 앞쪽에 있으면 아무것도 안 합니다</b> — 그래서 평소(순서 유지 꺼짐)에는 보내는 프롬프트가 <b>글자 하나까지 예전과 똑같습니다</b>. 나오는 그림이 달라지지 않아요.","[점검] \"최적화 뒤로 원래 그림이 안 나온다\"를 확인했습니다 — 커스텀 워크플로우 + Pony + LoRA 조건으로 <b>최적화 직전 버전과 전송 내용을 글자 단위로 비교</b>했고 <b>완전히 동일</b>했습니다. 커스텀 워크플로우의 LoRA 노드도 손대지 않습니다. 이 비교를 상시 검사로 넣어 두었습니다."]},{"version":"v9.169.0","date":"2026-08-06","time":"","tag":"fix","items":["[백업] <b>기기를 옮기면 사라지던 설정 16가지</b>를 백업에 담았습니다 — <b>성인 팩 스위치</b>(없으면 새 기기에서 성인 조합이 안 보였어요), 고정 프리픽스, 추천 설정, 얼굴 프롬프트, 이미지 변환·인페인팅의 탭과 내용, 크게 보기 채우기 방식 등입니다.","[전체] <b>저장된 설정이 조금이라도 망가져 있으면 그 뒤 업데이트가 통째로 건너뛰어지던 문제</b>를 고쳤습니다 — 오류도 안 뜨고 조용히 넘어가서, 새 이름·새 문구가 영영 안 들어오는 상태가 될 수 있었어요. 이제 한 군데가 어긋나도 나머지는 정상 적용됩니다.","[전체] <b>저장 데이터가 깨졌을 때 옵션이 하나도 안 뜨던 문제</b>도 고쳤습니다 — 이제 그런 경우 기본 옵션 전체를 다시 깔아 줍니다.","[점검] v9.163~v9.168 여덟 버전을 전수 조사했습니다 — 검사 24종 + 사용자 시나리오 10종 전부 통과. 망가진 저장분 12가지로 부팅해 보기, 상단 메뉴 13개를 Anima에서 실제로 눌러 보기, 백업 왕복 검사를 새로 만들었습니다."]},{"version":"v9.168.1","date":"2026-08-06","time":"","tag":"fix","items":["[전체] <b>폰 다크 모드에서 메뉴·모달 배경이 비쳐 보이던 문제</b>를 고쳤습니다 — 창 뒤가 그대로 보였어요. 어제 다크 모드를 고치면서 제가 만든 문제였습니다(라이트는 멀쩡했고 다크에서만 났습니다). 이제 다시 불투명합니다."]},{"version":"v9.168.0","date":"2026-08-06","time":"","tag":"fix","items":["[Anima · 피부색] <b>후타를 켜면 몸은 그대로인데 자지만 흑갈이 되던 문제</b>를 고쳤습니다. 원인은 피부색 문구가 <b>부위를 안 부르고 「온몸」이라고만</b> 해서였어요 — 원본에 없는 자지는 「새로 그리는 자리」라, 갈 곳 없는 색 지시가 통째로 거기로 몰렸습니다.","[Anima · 피부색] 이제 <b>얼굴·목·어깨·가슴·배·팔·손·허벅지·다리를 하나하나 부릅니다</b> — 창백·태닝·갈색·흑갈 <b>4종 전부</b> 다시 썼습니다. ✏️로 직접 고치신 문구는 그대로 둡니다.","[Anima · 후타] <b>자지 색을 안 고르면 「몸과 같은 톤」이라고 자동으로 적어 보냅니다</b> — 색이 헤맬 자리를 없애려고요. 자지 색을 직접 고르셨으면 그 선택이 우선입니다(전처럼 하얀 자지도 그대로 됩니다)."]},{"version":"v9.167.0","date":"2026-08-06","time":"","tag":"fix","items":["[Anima · 피부색] <b>여러 장 뽑으면 흑갈이 몇 장만 먹던 들쭉날쭉함</b>에 손을 댔습니다 — 피부색 문구가 유두·유륜·털 <b>뒤에</b> 붙고 있었어요. 몸 전체를 바꾸는 말이 부위 묘사 뒤에 깔리니 원본 피부에 밀렸습니다. 이제 <b>피부색을 맨 앞에</b> 붙입니다(수영복 자국도 바로 뒤로).","[Anima · 실측] 「전부 돌리기」의 <b>참조 강도 실측</b> 도구를 <b>피부색·음모·겨털에서도</b> 쓸 수 있게 했습니다. 예전엔 문신·임신을 켰을 때만 메뉴에 나왔어요. <b>켠 옵션 그대로 참조 1.0→0.25 를 같은 시드로 6장</b> 뽑아 주니, 어느 강도부터 확실히 먹는지 눈으로 고를 수 있습니다.","[Anima · 실측] 그 축 이름을 <b>「참조 강도 (안 먹을 때 실측)」</b>로 바꿨습니다 — 문신 전용이 아니라서요."]},{"version":"v9.166.0","date":"2026-08-06","time":"","tag":"fix","items":["[PC 종료] <b>도우미를 켜 놨는데도 「구버전 도우미」라고 뜨던 오진</b>을 고쳤습니다 — 예전엔 아무 서버나 응답만 하면 도우미로 쳤어요. 그래서 <b>ComfyUI 주소를 넣어 두면 도우미가 없는데도 「연결됨」</b>으로 보였습니다. 이제 진짜 도우미인지 확인하고 말합니다.","[PC 종료] <b>주소가 틀리면 대신 찾아 줍니다</b> — [연결 확인]을 누르면 같은 PC의 다른 포트(8443·8189)도 두드려 보고, 찾으면 주소를 자동으로 고쳐 줘요.","[PC 종료] 안 될 때 <b>왜 안 되는지</b> 알려줍니다 — 「무엇이 응답했는지」, 「파일만 받고 실행은 안 하셨는지」, 「https 앱에서 http 주소라 브라우저가 막았는지」를 그 자리에서 짚어 줍니다.","[PC 종료] 폰에서 쓸 때 <b>기본 주소가 틀렸던 것</b>도 고쳤습니다 — Tailscale 로 접속 중이면 이제 <b>:8443</b> 을 기본으로 잡습니다(전에는 절대 안 닿는 :8189).","[PC 종료] 창에 <b>주소 예시</b>를 적어 뒀습니다 — PC에서 직접 / 같은 와이파이 폰 / 밖에서 Tailscale, 세 경우가 각각 다릅니다."]},{"version":"v9.165.2","date":"2026-08-06","time":"","tag":"fix","items":["[전체] <b>라이트 모드에 한 번 들어가면 다크로 못 돌아오던 문제</b>를 고쳤습니다 — 해 아이콘을 눌러도 아이콘만 바뀌고 화면은 그대로 밝았어요. 이제 제대로 오갑니다.","[전체] 테마를 바꾸면 <b>「다크 모드」 / 「라이트 모드」 알림</b>이 뜹니다 — 눌렸는지 바로 알 수 있게.","[전체] 라이트 모드로 쓰던 분이 앱을 열 때 <b>다크가 한 번 번쩍이던 것</b>도 없앴습니다."]},{"version":"v9.165.1","date":"2026-08-06","time":"","tag":"fix","items":["[Anima · 옵션] 덩어리 머리글과 하단 바 버튼에서 <b>이모지 아이콘을 뺐습니다</b> — 글자만 남겨 더 깔끔하게. 이름과 묶음은 그대로예요."]},{"version":"v9.165.0","date":"2026-08-06","time":"","tag":"feat","items":["[Anima · 옵션] <b>옵션 화면을 6덩어리로 정리했습니다</b> — 22줄이 한 줄씩 세로로 늘어서 있던 걸 <b>몸 · 가슴 · 털 · 후타 · 표정·포즈 · 문신·임신</b> 으로 묶고, 각 덩어리를 접었다 폈다 할 수 있게 했어요. 접어 둔 상태는 기기에 기억됩니다.","[Anima · 옵션] 맨 위에 <b>「지금 켜진 것」 요약 줄</b>이 생겼습니다 — 덩어리를 다 접어 놔도 무엇을 골랐는지 한눈에 보이고, <b>[옵션 전부 끄기]</b>로 한 번에 초기화할 수 있어요(실수 방지로 두 번 눌러야 실행됩니다. 노출은 안 꺼집니다).","[Anima · 옵션] 라벨을 칩 <b>왼쪽이 아니라 위</b>로 올렸습니다 — 라벨 칸이 먹던 폭이 칩으로 돌아와서, <b>가슴 6단계·유두 색 5개가 딱 하나 때문에 두 줄로 밀리던 것이 한 줄에</b> 들어갑니다.","[Anima · 하단 바] 하단 바 버튼도 <b>패널과 똑같은 6덩어리·같은 이름·같은 순서</b>가 됐습니다. 전엔 「노출 세부」 안에 피부색과 털이 뒤섞여 있었고 <b>후타는 버튼 자체가 없어</b> 아이콘을 눌러야만 상세가 나왔어요. 하단 바 높이는 그대로입니다.","[Anima · 이름] 칩 이름을 통일했습니다 — 라벨에 이미 있는 말은 칩에서 빼고(<b>콘돔 착용→콘돔 · 장식 · 팔/어깨→팔·어깨</b>), 정도는 <b>없음 → 살짝 → 보통 → 진하게</b>로 맞추고, 후타 크기는 <b>소추 → 노멀 → 거근 → 초거근</b> 작은 순으로 놓았습니다. <b>뽑히는 그림은 하나도 안 바뀝니다</b>(문구는 그대로, 이름만 바꿨어요). ✏️로 직접 고치신 이름은 그대로 둡니다."]},{"version":"v9.164.0","date":"2026-08-05","time":"","tag":"feat","items":["[Anima · 털 색] <b>음모와 겨털 색이 함께 바뀝니다</b> — 예전엔 음모만 바뀌어서 겨털만 따로 노는 색이 됐어요. 이름도 <b>'털 색 (음모·겨털)'</b>로 바꿨습니다.","[Anima · 후타] <b>귀두 핑크를 더 연하게</b> 했습니다 — 쨍한 분홍이 아니라 <b>기둥보다 확실히 밝은 은은한 살구빛</b>으로. 검은 몸에 밝은 부분만 도드라지는 그 느낌을 노렸습니다."]},{"version":"v9.163.0","date":"2026-08-05","time":"","tag":"fix","items":["[Anima · 피부색] <b>흑갈 등 피부색이 잘 안 먹히던 문제</b>에 처방을 붙였습니다 — 문신·음모와 같은 원인(참조 강도)이었어요. 몸 전체를 바꾸는 축이라 참조 1.0에선 원본 피부가 제일 세게 이겼습니다.","[Anima · 피부색] 이제 피부색을 켜면 <b>참조 강도를 자동으로 낮춰 보냅니다</b> — 창백·태닝 0.7 / 갈색 0.65 / 흑갈 0.6. 안 고르면 지금까지와 완전히 같습니다.","[Anima · 피부색] 참조를 낮추면 <b>원본과의 닮음이 약간 옅어질 수 있습니다</b> — 얼굴이 너무 달라지면 고급 설정에서 참조 강도를 직접 올려 절충하세요(직접 정한 값이 우선입니다)."]},{"version":"v9.162.0","date":"2026-08-05","time":"","tag":"fix","items":["[Anima · 직접 자르기] <b>폰을 돌리거나 창 크기가 바뀌어도 선택 영역이 어긋나지 않습니다</b> — 예전엔 회전하면 보이는 것과 다른 영역이 잘릴 수 있었어요.","[Anima · 자동 크롭] <b>'한 번 더'가 도는 동안 새 사진을 넣으면</b>, 끝난 뒤 그 새 사진을 옛 크롭본으로 덮어쓰지 않습니다 — '원본이 바뀌어 적용하지 않았어요'라고 알려드려요.","[Anima] 참조 강도 자동 하향 알림 문구를 고쳤습니다 — 음모·겨털만 켰는데 <b>'문신·임신이…'라고 잘못 말하던 것</b>을 '선택한 옵션이…'로.","[Anima] 오늘 나간 기능 전체를 재검증했습니다 — 검사 96건(신규 67 + 저장소 19종 + 사용자 시나리오 10종) 전부 통과."]},{"version":"v9.161.0","date":"2026-08-05","time":"","tag":"feat","items":["[Anima · 후타] 자지 색에 <b>하양(창백)</b>이 생겼습니다 — 이제 <b>검은 피부 + 하얀 자지</b> 조합이 됩니다. 예전 '살색'은 몸과 같은 색이라 검은 피부에선 자지도 검게 나왔어요.","[Anima · 후타] <b>귀두 색을 고를 수 있습니다</b> — 후타 상세에 '귀두' 줄이 생겼고 <b>진하게(기존) / 핑크(신규)</b> 중 하나를 고릅니다. 귀두를 포피로 가려 두면 색 문구는 자동으로 빠져요(모순 방지).","[Anima · 음모] <b>음모 색을 고를 수 있습니다</b> — 노출 세부에 '음모 색' 줄이 생겼고 <b>머리색(기본) / 검정</b> 중 선택. 아무것도 안 고르면 지금처럼 머리색을 따라갑니다. 겨털은 안 바뀝니다.","[Anima] 예: <b>흑갈 피부 + 하양 자지 + 귀두 핑크</b>를 한 번에 켤 수 있고, 실제 전송 프롬프트에 세 가지가 전부 들어가는 것까지 확인했습니다."]}]</script>
+    <script type="application/json" id="pl-changelog-data">[{"version":"v9.213.0","date":"2026-12-05","time":"최신","tag":"fix","items":["[🔒 보안 · PC 종료] 종료 도우미를 <b>보안판(v3)</b>으로 바꿨어요 — 이제 <b>이 PC 안(127.0.0.1)에서만</b> 받고, 폰은 Tailscale 로 <b>ComfyUI 와 같은 주소 + /shutdown</b>(https://…ts.net/shutdown)으로 들어와요. 도우미가 켜질 때 그 길 하나만 스스로 등록해요. <b>예전 파일(v2)은 더 이상 안 받으니 지워 주세요</b>","[🔒 보안 · PC 연결] <b>기본 토큰(change-me-1234)을 없앴어요</b> — PC 가 무작위 토큰을 만들어 두고, 폰에는 <b>6자리 연결 코드</b>로 넘겨요. PC 앞에서 <b>pc_shutdown_helper.bat --pair</b> → 폰의 PC 종료 창 <b>[PC와 연결]</b>에 코드 입력이면 끝(10분 · 한 번만). 폰을 바꾸면 <b>--reset-token</b>","[🔒 보안 · PC 종료] 토큰은 주소가 아니라 머리글(X-Shutdown-Token)로만 보내고, 종료는 <b>POST 로만</b> 돼요. <b>프롬프트 랩에서 온 요청만</b> 받고, 토큰·코드가 틀리면 <b>1초 쉬고 거절</b> · 5번 틀리면 1분 막아요","[🔒 보안 · 도우미 bat] <b>[pc_shutdown_helper.bat 받기]</b> — 도우미만 켜요(<b>ComfyUI 는 켜지 않아요</b>). ComfyUI 폴더가 아닌 <b>별도 폴더</b>에 두고, 인자 없이 켜면 <b>창 없이 조용히</b> 돌아요 — 시작 프로그램 바로가기를 한 번 만들어 두면 손댈 일이 없어요(문제는 helper.log 에 남아요)","[🔒 보안 · PC 종료] 토큰은 <b>백업 파일·HTML 저장에 들어가지 않아요</b> · 「이 기기에 토큰 기억」을 끄면 앱을 닫을 때 잊어요 · [연결 확인]이 연결 상태와 예전(v2) 도우미인지도 알려 줘요","[🔒 보안 · 연결] ComfyUI·종료 도우미 주소가 <b>공인 IP 로 보이면 빨간 경고</b>를 띄워요 · 연결 화면에 「인터넷에 직접 열지 마세요」 안내를 넣었어요 · ComfyUI 는 CORS 를 프롬프트 랩 주소로만(<b>* 아님</b>) · 주소 예시를 Tailscale(https://…ts.net) 형태로 바꾸고 같은 와이파이(192.168) 단추는 뺐어요"]},{"version":"v9.212.0","date":"2026-11-24","time":"","tag":"fix","items":["[Anima · 실행] 실행 버튼을 직접 눌러도 <b>「생성 시작 / 대기열에 추가됨」 알림이 안 뜨던 것</b>을 고쳤어요. 연속 생성을 넣는 도중에 누르면 이제 제대로 막아요(임시 설정이 섞인 작업이 끼어들던 것)","[Anima · 실행] ComfyUI 에서 생성이 <b>실패하면 바로 알려 주고 다음 작업으로 넘어가요</b> — 예전엔 메모리 부족·노드 오류여도 10~30분을 「생성 중」으로 기다렸고, 두 번 실패하면 대기열이 멈췄어요","[Anima · 원본] <b>새로고침해도 원본이 작은 축소본으로 바뀌지 않아요</b> — 「원본 크기 맞추기」를 켜 둔 결과가 새로고침 뒤 작게 나오던 것을 고쳤어요","[Anima · 후타] 「손으로 벌려 보이기」 포즈를 후타와 켜면 보지 태그가 같이 나가 <b>해부가 꼬이던 것</b>을 고쳤어요","[Anima · 옵션] 자지 색 「살색」이 이제 <b>몸과 같은 피부색</b>을 따라가요(어두운 피부에서 하얗게 나오던 것) · 「진한 자국」을 <b>비키니·원피스 자국과 함께</b> 켤 수 있어요 · 콘돔 「포장지」가 정액 찬 콘돔을 끌어오지 않아요","[Anima · 옵션] 문신 「★ 극한 도배」를 켜면 「은은하게」는 자동으로 빠져요(서로 반대 지시라서) · 같은 태그가 두 번 들어가면 한 번만 보내요","[Anima · 고급] 「워크플로우 복사」가 이제 <b>실제로 보내는 것과 똑같아요</b>(켠 옵션·참조 세기·원본 크기·붙여넣은 워크플로우까지) · 붙여넣은 워크플로우가 깨져 있으면 알려 줘요 · 시드 0 을 넣으면 0 으로 써요","[Anima · 옵션] 피부색·장식 문신·임신 문구를 다듬었어요(뜻·태그는 그대로) — ✏️로 직접 고친 문구는 그대로 둡니다"]},{"version":"v9.211.0","date":"2026-11-21","time":"","tag":"feat","items":["[Anima · 후타] <b>불알 크기</b>를 따로 고를 수 있어요 — 옵션 → 후타 → 「불알」 줄의 <b>없음 · 작게 · 크게 · 초대형</b>. 하단바 후타 팝업에도 맨 위에 있어요","[Anima · 후타] 이제 <b>소추 + 큰 불알</b>처럼 자지 크기와 불알 크기를 따로 조합할 수 있어요. 불알을 고르면 「크기」 칩에 묶여 있던 불알 크기는 빼고 고른 것만 보냅니다","[Anima · 후타] 불알을 안 고르면 <b>예전과 똑같이</b> 나갑니다 — 「크기」 칩 문구는 그대로예요. 결과 이름표에도 「불알 크게」처럼 붙어요","[Anima · 후타] 하단바의 <b>후타 상세 팝업</b>이 키 작은 화면에서 <b>위로 잘려 ✕ 가 안 보이던 것</b>을 고쳤어요 — 이제 화면 안에 맞추고 넘치는 만큼은 팝업 안에서 스크롤돼요"]},{"version":"v9.210.0","date":"2026-11-01","time":"","tag":"feat","items":["[안드로이드 앱 1.4] 🌐 둘러보기를 크롬과 같은 모양·제스처로 다시 만들었어요 — 주소창을 옆으로 밀면 옆 탭, 아래로 밀면 탭 목록, 맨 위에서 당기면 새로고침, 내리면 툴바가 숨고 올리면 나와요","[둘러보기] 탭 목록은 크롬처럼 카드 그리드예요 — 카드를 옆으로 밀면 닫히고 「실행취소」로 되돌릴 수 있어요. ⋮ 메뉴에 「최근에 닫은 탭」도 있어요","[둘러보기] ⋮ 메뉴 맨 위 아이콘 줄(앞으로·북마크·정보·새로고침·크게), 새 탭 화면(검색 상자 + 자주 간 사이트), 주소창 추천, 링크를 꾹 누르면 크롬 링크 메뉴, 페이지에서 찾기, 주소 표시줄 아래로 옮기기가 생겼어요","[둘러보기] 폴드를 펼쳐 넓게 보면 크롬 태블릿처럼 위에 탭 줄이 생겨요. 그림을 꾹 누르면 바로 넣는 건 그대로예요","[둘러보기] 가운데 경계선을 잡기 쉽게 했어요(양옆으로 조금 벗어나도 잡혀요)"]},{"version":"v9.209.0","date":"2026-11-01","time":"","tag":"feat","items":["[공유] 이미지를 연달아 공유하면 둘째부터 그림만 바뀌고 생성이 안 되던 문제를 고쳤어요 — 이제 생성 중에 공유해도 대기열 뒤에 붙어 전부 뽑혀요(「대기열에 넣었어요 · N번째」로 알려 줘요)","[공유] 대기열에 실패한 항목이 남아 있으면 그 뒤 공유가 전부 안 뽑히던 것도 고쳤어요","[공유] 생성 중에 PC 가 바빠 연결 확인이 늦으면 「연결 안 됨」으로 건너뛰던 것을 고쳤어요 — 돌고 있을 땐 확인 없이 바로 줄을 세워요","[안드로이드 앱 1.3] 🌐 둘러보기의 가운데 막대를 한 번 탭하면 나누기 방식을 고를 수 있어요 — 좌우 / 위아래 / 자동, 그리고 브라우저를 왼쪽·오른쪽(위·아래) 어느 쪽에 둘지. 고른 대로 기억해요(⋮ 메뉴에도 있어요)"]},{"version":"v9.208.0","date":"2026-11-01","time":"","tag":"feat","items":["[안드로이드 앱 1.2] 🌐 둘러보기 — 앱 안에 브라우저가 생겼어요. Anima 편집 제목 옆 🌐 를 누르면 열려요. 탭·주소창·즐겨찾기·방문 기록이 있고, 로그인은 앱을 꺼도 남아요","[둘러보기] 그림을 꾹 누르면 메뉴 없이 바로 편집 원본이 되고 생성까지 해요. 🎯 집기 모드를 켜면 톡 탭만 해도 들어가요(그동안 링크는 안 열려요)","[둘러보기] 화면에 보이는 작은 미리보기가 아니라 제일 큰 원본을 찾아 받아요. 원본을 못 받으면 화면에 보이는 그대로 넣고 그렇다고 알려 줘요","[둘러보기] 폴드를 펼치면 브라우저와 프롬프트 랩이 나란히 떠요. 가운데 막대를 끌어 크기를 바꾸고(두 번 탭하면 반반), 「크게」로 브라우저만 크게 볼 수 있어요. 좌우 바꾸기도 메뉴에 있어요","[둘러보기] 의상 입히기에 있었어도 집은 그림은 편집으로 들어가요. 앞 그림이 뽑히는 중에 다음 걸 집어도 건너뛰지 않고 차례로 뽑아요","[공유] 공유가 연달아 와도 앞 그림이 올라가기 전에 다음 그림이 원본을 덮지 않게 차례를 지키게 했어요"]},{"version":"v9.207.0","date":"2026-10-27","time":"","tag":"feat","items":["[안드로이드 앱] 프롬프트 랩을 감싼 작은 안드로이드 앱을 만들었어요 — 갤러리·크롬 어디서든 「공유 → 프롬프트 랩」으로 사진이 바로 들어가요(홈 화면 웹앱은 크롬 오류로 사진이 빠졌어요)","[안드로이드 앱] 앱이 떠 있을 때 공유하면 새로고침 없이 그 자리에 들어가요 — 보던 화면·대기열이 그대로예요","[안드로이드 앱] 백업 내보내기·그림 저장은 휴대폰의 다운로드·사진 폴더(PromptLab)에 저장돼요 · 생성 중엔 화면이 꺼지지 않아요 · http 로 된 ComfyUI 주소도 막히지 않아요","[안드로이드 앱] 화면 내용은 지금 사이트를 그대로 띄워서, 앱 업데이트는 예전처럼 자동이에요"]},{"version":"v9.206.0","date":"2026-10-12","time":"","tag":"feat","items":["[의상 입히기] 「입히는 방식」에 ✨ 정밀 입히기(Qwen)를 더했어요 — 고른 몸을 먼저 그린 뒤, 참고 이미지의 옷을 무늬·모양·색까지 그대로 입혀요(참고 캐릭터의 얼굴·머리·몸은 가져오지 않아요)","[의상 입히기] 정밀 입히기를 고르면 PC 에 필요한 모델이 있는지 바로 확인해요 — 있으면 쓰는 모델 이름과 스텝을, 없으면 무엇이 빠졌는지와 받을 곳을 보여 줘요(GGUF 판·Lightning 을 미리 섞은 판도 알아보고, 여럿이면 가벼운 것을 골라요)","[의상 입히기] 모델이 없을 때 실행하면 막지 않고 태그 방식으로 뽑되, 왜 그렇게 됐는지 알림으로 알려 줘요","[의상 입히기] 앱을 막 연 상태에서 「옷 읽기」·자동 자르기가 저장된 PC 주소가 아닌 기본 주소로 가서 실패하던 것을 고쳤어요","[의상 입히기] 「연결 확인」에 성공하면 정밀 입히기 준비물도 그 자리에서 다시 확인해요 · 큰 모델이라 결과를 더 오래(약 30분까지) 기다려요"]},{"version":"v9.205.1","date":"2026-10-11","time":"","tag":"fix","items":["[내부] 검사 정비 — 2초짜리 정적 검사(버전 맞춤·백업 키 누락·스크립트 문법 등)를 검사 묶음과 GitHub 에 붙였고, 가끔 헛실패하던 🎲 검사와 늘 통과하던 검사 두 개를 바로잡았습니다. 앱 동작은 그대로입니다."]},{"version":"v9.205.0","date":"2026-10-11","time":"","tag":"feat","items":["[새 테마] <b>👗 의상 입히기</b>를 추가했습니다 — 참고 이미지에서 <b>옷만</b> 가져와, 칩으로 고른 몸에 입혀 새로 그립니다. 그 캐릭터를 따라 그리는 게 아니라 옷만 가져와요. 레이아웃 선택기의 「의상 입히기」나 Anima 화면 맨 위의 「🎨 편집 / 👗 의상 입히기」 단추로 바꿉니다.","[의상 입히기] 참고 이미지를 넣고 「🔍 옷 읽기」(또는 바로 실행)를 누르면 <b>옷 태그만</b> 칩으로 보여 줍니다 — 머리·눈·얼굴·몸·배경 태그는 빼요. 칩을 누르면 빠지고, 칸에 적고 Enter 면 더해집니다. 아동을 연상시키는 옷 태그는 받지 않습니다.","[의상 입히기] <b>인물</b>은 성별(여성·남성·여성스러운 남성) · 나이(<b>20대부터, 성인만</b>) · 키 · 체형 · 골반·허벅지 · 머리색·길이·모양 · 눈 색과 그림 비율을 고릅니다. 가슴·후타·표정·포즈 등 기존 옵션도 그대로 쓰고, 노출 교체 칩은 이 방식에선 숨깁니다.","[의상 입히기] 참고 그림을 직접 참고하지 않고 <b>글로만</b> 그려서 참고 캐릭터의 얼굴·머리가 섞이지 않습니다. 무늬를 더 닮게 하고 싶으면 「옷 그림 참고」를 약하게/중간으로 켜 보세요(캐릭터가 조금 섞일 수 있어요). 공유로 넣으면 옷을 읽고 바로 한 장 뽑습니다.","[Anima] 화면 맨 위 설명 줄 자리에 방식 전환 단추를 넣어 머리 줄이 오히려 낮아졌습니다."]},{"version":"v9.204.1","date":"2026-10-11","time":"","tag":"fix","items":["[속도] 결과가 한 장 올 때마다 화면이 <b>0.3~0.7초 멈추던 것</b>을 고쳤습니다 — 비교 칸에 원본 사진을 통째로(수 MB) 다시 그리고 있었어요. 이제 보여 주기는 축소본으로 하고, 생성·크게 보기에는 원본을 그대로 씁니다.","[속도] Anima 를 열 때 <b>쓸데없이 0.25초 기다리던 것</b>을 없앴습니다. 공유·끌어다 놓기로 폰 사진을 넣을 때 '그릴 수 있는 그림인지' 확인을 가볍게 바꿔 덜 멈춥니다.","[속도] 처음 메뉴를 열 때 화면이 잠깐 멈춘 뒤에야 메뉴가 뜨던 것 — 이제 메뉴가 먼저 뜹니다. 앱을 열 때마다 앱 파일을 저장소에 다시 쓰던 것도 멈췄습니다(바뀐 게 있을 때만 씁니다).","[Anima] 「전체 비우기」는 이제 <b>🗑 정리를 눌렀을 때만</b> 보입니다 — 실수로 누르기 어려워지고, 폰에서 갤러리 머리 줄이 한 줄 줄었어요.","[화면] 아이콘 글꼴을 못 받아 상단바·크게 보기 단추가 <b>빈 네모로 보이던 것</b> — 이제 ☰ · ☀ · ✕ 같은 기호로 대신 보여 줍니다."]},{"version":"v9.204.0","date":"2026-10-11","time":"","tag":"fix","items":["[안전] <b>지우기 확인창에서 Enter 가 늘 「삭제」를 누르던 것</b>을 고쳤습니다 — 「취소」에 초점을 둬도 Enter 면 지웠고, Enter 를 꾹 누르면 3단계 전체 초기화까지 통과했어요. 이제 처음 초점은 「취소」에 있고, Enter 는 초점 받은 버튼만 누릅니다.","[Anima] <b>Ctrl+V 로 그림 붙여넣기가 처음부터 안 되던 것</b>을 고쳤습니다. 다른 화면과 오가면 ←/→ 폴더 넘기기가 <b>한 번에 여러 칸씩 건너뛰던 것</b>도 고쳤습니다.","[Anima] 매번 뜨던 <b>「저장 공간이 부족해 '이전 원본' 목록을 0장으로 줄였어요」는 거짓 경고</b>였습니다 — 그 탓에 이전 원본 목록이 늘 비어 있었어요. 이제 진짜로 저장이 실패할 때만 줄이고 알립니다.","[폰] <b>알림이 상단바를 덮어 메뉴가 안 눌리던 것</b>을 고쳤습니다 — 알림은 이제 상단바 바로 아래에 뜹니다. 뒤로가기는 <b>열린 상단 메뉴·하단바 팝업부터 닫습니다</b>(예전엔 열린 채 '한 번 더 누르면 나갑니다'가 떴어요).","[폰] 연속 생성이나 Anima 대기열이 도는 동안 <b>화면이 저절로 꺼지지 않게</b> 했습니다 — 꺼지면 다음 장을 못 보내 멈췄어요. 다 끝나면 바로 원래대로 돌아갑니다.","[Anima] 하단바의 ▾·⬓ 버튼이 <b>큰 글씨·좁은 폭에서 화면 밖으로 밀려나던 것</b>, 「프롬프트」 접기 화살표가 너무 작아 안 보이던 것(이제 「접기 ▴」 글자), 빈 화면에서 눌러도 아무 일 없던 「결과만 보기」 버튼, 한국어가 낱말 가운데서 끊기던 것을 고쳤습니다.","[Anima] 상단바 📨 버튼이 Anima 와 상관없는 클래식 전송 창을 열던 것을 고쳤습니다 — 이제 <b>Anima 의 ComfyUI 연결 카드</b>를 엽니다. 라이트 테마에서 색 칩 글자가 배경과 거의 같아 안 읽히던 것도 진하게 바꿨습니다.","[생성] 대기열의 한 장을 중지할 때 <b>그 장만 콕 집어</b> 멈춥니다(예전엔 그 순간 도는 다른 장이 죽을 수 있었어요). 연결이 끊겨 취소가 안 됐으면 <b>'취소했다'고 하지 않습니다</b>. 원본 분석(태그 읽기)·자동 자르기 감지는 대기열 <b>맨 앞</b>에 끼워 연속 생성 중에도 시간 초과가 안 납니다.","[이미지 변환·비교] 끌어다 놓은 그림이 <b>종류 표시가 없으면 아무 말 없이 버려지던 것</b>을 고쳤습니다(Anima 와 같은 기준) — 그림이 아니면 이유를 알려 줍니다.","[보안] 이름에 따옴표가 든 설정·파일이 <b>화면에 코드를 끼워 넣을 수 있던 구멍</b>을 막았고, 백업 불러오기는 <b>내보낼 때 담는 설정만</b> 받습니다. 「HTML 저장(현재 설정)」 파일에는 <b>PC 종료 토큰을 빼고</b> 담습니다. 결과 목록이 저장 공간 부족 때 몰래 지워지지 않게 브라우저에 <b>보존을 요청</b>합니다.","[속도] 앱을 열거나 공유로 들어올 때마다 <b>앱 파일 전체(약 650KB)를 다시 받던 것</b>을 '바뀌었나'만 묻도록 바꿨습니다 — 안 바뀌었으면 거의 0바이트입니다.","[키보드·접근성] PC 에서 Tab 으로 옮길 때 <b>어디에 있는지 테두리가 보입니다</b>. Ctrl+K 명령창에서 내보내기·불러오기 등이 Anima 에서 안 열리던 것, 스튜디오 「간편 조합」 탭 글자가 파랑 위 초록이라 안 보이던 것을 고쳤습니다."]},{"version":"v9.203.2","date":"2026-10-07","time":"","tag":"fix","items":["[공유] 빈 공유 안내의 <b>len= 이 '?' 로 나오던 것</b>을 고쳤습니다 — 크롬이 길이 머리글을 안 붙여 보내요. 이제 실제로 받은 바이트를 직접 세고, 아주 짧으면 몸통 글자까지 보여 줍니다."]},{"version":"v9.203.1","date":"2026-10-07","time":"","tag":"fix","items":["[공유] 공유가 빈 채로 왔을 때 안내의 「받은 것」에 <b>크롬이 실제로 보낸 바이트 수</b>를 적습니다(예: len=44). 수십 바이트면 크롬 안에서 파일이 빠진 것이고, 몇 MB 인데 비었다면 앱 쪽 문제예요 — 어느 쪽인지 이 숫자로 가릅니다."]},{"version":"v9.203.0","date":"2026-10-07","time":"","tag":"fix","items":["[공유] 공유로 이미지가 안 들어올 때 뜨는 안내 끝에 <b>크롬 정식 빌드 번호와 안드로이드 버전</b>을 함께 보여 줍니다(예: 크롬 154.0.8037.92 · Android 17). 크롬이 어느 빌드에서 고쳤는지 대조하려면 끝자리까지 필요해요 — 안 되면 그 줄을 그대로 알려 주세요.","[공유] 안내 문구를 바로잡았습니다 — 「크롬 153의 오류」가 아니라 <b>「크롬 153부터 설치한 앱에 파일을 안 넘기는 크롬 쪽 오류」</b>예요. 크롬 154로 올려도 같은 증상이 확인됐습니다."]},{"version":"v9.202.0","date":"2026-10-07","time":"","tag":"fix","items":["[전체] <b>안내 글에 &lt;b&gt;·&lt;br&gt; 같은 태그가 글자 그대로 보이던 것</b>을 고쳤습니다 — 공유 실패·HEIC·끌어다 놓기 실패·새 버전 안내·LoRA 경고가 그랬어요. 이제 제대로 굵게·줄바꿈으로 보입니다.","[전체] 알림이 여러 개 쌓여도 <b>「되돌리기」가 달린 알림과 '왜 실패했는지' 알림은 밀려나지 않습니다</b> — 그림을 여러 장 연달아 지우면 첫 장의 되돌리기가 사라졌어요. 두 줄짜리 안내(생성 실패 등)도 줄바꿈이 삽니다.","[공유] <b>공유로 들어온 그림도 끌어다 놓기와 같은 검사</b>를 거칩니다 — HEIC 사진을 공유하면 예전엔 「넣었어요」 뒤에 깨진 원본으로 생성까지 나갔어요. 이제 같은 안내가 뜹니다. 붙여넣기·📋 클립보드도 같은 기준입니다.","[추천] <b>두 프리셋이 같은 태그를 하나는 가중치로, 하나는 그냥</b> 갖고 있을 때 한쪽을 빼면 다른 쪽 태그까지 지워지던 것을 고쳤습니다(젖소 비키니·산타·할로윈 등). <b>「비우기」가 🎲 가 넣은 것을 못 지우던 갈래</b>도 막았습니다.","[스튜디오·클래식] 갤러리가 <b>200장을 넘겨 오래된 것이 빠질 때 화면의 카드가 남아</b> ✕ 가 안 먹고 크게 보기에 깨진 장이 끼던 것을 고쳤습니다. <b>「비우기」 직후 지운 그림의 정보가 되살아나던 것</b>, <b>지우기·되돌리기 중 같은 그림을 두 번 받던 것</b>도 고쳤습니다.","[연속 자동 생성] <b>보내는 사이에 앞 장이 끝나면 성공을 실패로 세던 것</b>을 고쳤습니다 — 세 번 겹치면 연결이 멀쩡한데 「3번 연달아 실패」로 멈췄어요. <b>꾹 누른 뒤 다음에 누른 「빠르게 생성」이 한 번 안 먹던 것</b>도 고쳤습니다.","[백업] <b>이미지 변환·인페인팅의 파이프라인 설정</b>(denoise·wd14·LoRA·fooocus 등)이 백업에 안 담기던 것을 고쳤습니다 — 기기를 옮기면 전부 기본값으로 돌아갔어요. 복구 직후 <b>추천값이 복구한 설정을 덮어쓰던 것</b>도 막았습니다.","[크게 보기] 연결이 끊긴 채 <b>결과가 도착하면 「못 불러옴」 안내가 사라지고 빈 칸만 남던 것</b>을 고쳤습니다. 아직 안 본 칸(60장 밖)도 <b>폰에 받아 둔 축소판</b>을 먼저 씁니다."]},{"version":"v9.201.0","date":"2026-09-23","time":"","tag":"fix","items":["[Anima] <b>「이미지 넣기」에 끌어다 놓아도 안 들어가던 것</b>을 고쳤습니다 — 파랗게 강조는 되는데 놓으면 아무 일도 없었어요. 사진이 <b>종류가 안 적힌 채</b> 오거나 <b>링크로</b> 오면 그냥 버리고 있었습니다. 이제 어떤 모양으로 와도 받고, 못 받으면 <b>왜 못 받았는지</b> 알려 줍니다.","[공유] <b>공유로 이미지가 안 넘어오는 것은 크롬 153(안드로이드)의 오류</b>로 보입니다 — 크롬이 파일을 빼고 빈 채로 넘겨서, 갤러리·크롬 어디서 공유해도 같아요. 크롬이 고치면 저절로 다시 됩니다. 그동안 안내가 <b>「다시 공유해 보세요」 대신 지금 되는 길</b>(복사해서 📋 클립보드 · 화면 나눠 끌어다 놓기)을 알려 줍니다.","[Anima] 폰에서 흔한 <b>HEIC 사진</b>을 넣으면 깨진 채 들어가는 대신 「브라우저가 못 여는 형식」이라고 알려 줍니다."]},{"version":"v9.200.0","date":"2026-09-22","time":"","tag":"fix","items":["[공유] <b>이미지를 공유해도 안 들어가던 것</b>을 고쳤습니다 — 앱은 열리는데 「이미지 넣기」가 비어 있었어요. 앱이 <b>파일 종류(MIME)가 <code>image/…</code> 라고 적혀 온 것만</b> 받고 있었는데, <b>갤러리 앱에 따라 그 칸을 비워 두거나 다른 값으로 보냅니다</b>. 그러면 사진을 통째로 버렸어요.","[공유] 이제 <b>종류가 안 적혀 있어도, 파일 이름이 없어도</b> 받습니다. 어느 칸으로 오든 <b>알맹이가 있는 파일이면 받습니다</b>.","[공유] <b>실패하면 왜 실패했는지 알려 줍니다</b> — 예전엔 아무 말 없이 앱만 열려서 무엇이 잘못됐는지 알 길이 없었어요. 이제 「이미지가 안 들어 있었어요」·「저장 공간이 부족해요」처럼 이유를 말하고, <b>무엇이 왔는지</b>도 함께 보여 줍니다.","[전체] 폰에서 <b>읽어야 하는 안내가 2.2초 만에 사라지던 것</b>을 고쳤습니다 — 띄워 놓고도 못 보는 일이 있었어요."]},{"version":"v9.199.0","date":"2026-09-10","time":"","tag":"fix","items":["[스튜디오·클래식] 갤러리에서 이미지를 지우면 <b>「되돌리기」</b>가 뜹니다 — 폰에서는 ✕ 가 칸 오른쪽 위에 <b>늘 떠 있어서</b> 크게 보려다 잘못 눌러 한 번에 사라졌어요. 프롬프트·시드까지 함께 되살아납니다.","[스튜디오·클래식] <b>「빠르게 생성」을 여러 번 돌리면 메모리가 계속 늘던 것</b>을 고쳤습니다 — 어제 넣은 이미지 캐시가 미리보기 그림을 <b>놓아 주지 않고</b> 있었어요(12장씩 5번 돌리면 60장이 그대로 남았습니다). 이제 창을 닫거나 결과를 비우면 함께 풀립니다."]},{"version":"v9.198.0","date":"2026-09-10","time":"","tag":"fix","items":["[추천] <b>「비우기」를 눌러도 안 지워지던 의상·배경 15개</b>를 고쳤습니다 — 산타걸·메카 무스메·슬라임 걸·드래곤 걸·젖소 비키니·할로윈 3종·치어리더·지하 던전 등입니다. 🎲 가 굴릴 때도 <b>갈아끼워지지 않고 계속 덧붙어</b> 태그가 쌓였어요.","[추천] 원인은 <b>v9.194.0에서 핵심 태그에 붙인 가중치</b>였습니다(<code>(santa costume:1.2)</code> 같은 것). 앱이 그 표기를 한쪽에서만 벗겨 내는 바람에 「이 프리셋은 이제 안 담겨 있다」고 판단했고, 그래서 뺄 대상을 못 찾았습니다. 이름 자체에 괄호가 든 태그(<code>pom pom (cheerleading)</code>)도 같은 이유로 2개 더 있었습니다."]},{"version":"v9.197.0","date":"2026-09-10","time":"","tag":"fix","items":["[스튜디오·클래식] <b>갤러리 이미지를 폰에 받아 둡니다</b> — 지금까지 이 기능은 <b>Anima 편집에만</b> 있었어요. 그래서 갤러리 탭을 열 때마다 최대 200장을 <b>PC 에 다시 물어봤고</b>(PC 가 그때마다 축소판을 새로 굽습니다), <b>ComfyUI 가 꺼지면 목록이 통째로 깨졌습니다</b>.","[스튜디오·클래식] 이제 <b>한 번 본 그림은 두 번째부터 요청 0건</b>이고, <b>연결이 끊겨도 그대로 보입니다</b>. 크게 보기도 같이 됩니다.","[스튜디오·클래식] <b>「빠르게 생성」 미리보기</b>가 새 그림이 도착할 때마다 <b>이미 받은 것까지 전부 다시 받던 것</b>을 고쳤습니다 — 50장을 뽑으면 축소판 요청이 <b>1275건</b> 나갔어요. 이제 장당 1건입니다.","[스튜디오·클래식] 갤러리에서 이미지를 지우거나 <b>「비우기」</b> 하면 받아 둔 그림도 함께 정리합니다."]},{"version":"v9.196.0","date":"2026-09-09","time":"","tag":"fix","items":["[Anima] <b>ComfyUI 가 꺼져 있어도 크게 보기가 됩니다</b> — 예전엔 목록은 멀쩡한데 <b>누르면 깨진 이미지</b>만 떴어요. 갤러리 목록은 폰에 받아 둔 그림을 쓰는데 <b>크게 보기만 그걸 안 쓰고</b> 매번 PC 에 다시 물어보고 있었습니다. 한 번이라도 본 그림은 이제 연결 없이도 보입니다.","[Anima] <b>한 번도 안 본 그림</b>은 폰에 없어서 여전히 못 봅니다. 대신 깨진 아이콘 대신 <b>「PC 의 ComfyUI 가 꺼져 있어요」</b> 라고 이유를 알려 줍니다."]},{"version":"v9.195.0","date":"2026-09-04","time":"","tag":"fix","items":["[전체] <b>폴드를 펼쳐 가로로 들면 메뉴·창이 통째로 비쳐 보이던 것</b>을 고쳤습니다 — 글씨만 남고 뒤 화면이 그대로 보였어요. 창을 <b>불투명하게 바꾸는 조건이 화면 너비만</b> 보고 있었는데, 펼친 폴드 가로는 <b>1104px</b> 라 그 조건에 안 걸렸습니다.","[전체] 이제 <b>너비가 아니라 「손가락으로 쓰는 기기인가」</b>로 판단합니다 — 펼친 폴드도 큰 태블릿도 함께 잡힙니다. <b>흐림 효과를 아예 못 쓰는 브라우저</b>에서도 창이 비치지 않도록 대비를 넣었습니다."]},{"version":"v9.194.0","date":"2026-09-04","time":"","tag":"fix","items":["[추천] <b>의상 프리셋을 정리했습니다 — 206 → 189개</b>. 🎲 가 전체에서 뽑기 시작하면서 쓸모없는 항목이 그대로 낭비가 됐어요. <b>태그가 사실상 같아 굴려도 구분이 안 되던 11개</b>(경기 수영복 3종이 태그가 똑같았습니다)와 <b>태그가 2개뿐이라 굴려도 아무것도 안 바뀌던 5개</b>를 뺐습니다.","[추천] <b>명절 코스튬을 서로 확실히 갈랐습니다</b> — 할로윈 악마·마녀·뱀파이어가 셋 다 같은 태그라 모자만 달랐어요. 이제 <b>라텍스·벨벳·새틴</b>으로 재질과 색이 각각 다릅니다.","[추천] <b>실사에서 뭉개지던 의상을 고쳤습니다</b> — 드래곤걸·슬라임걸·젖소 비키니 등이 <b>몸 자체를 바꾸는 태그</b>를 써서 실사 모델에서 이상하게 나왔어요. 이제 <b>몸은 그대로 두고 의상만</b> 그 컨셉입니다(뿔이 나는 게 아니라 뿔 장식을 쓰고, 비늘이 돋는 게 아니라 비늘 갑옷을 입습니다).","[추천] 핵심 태그에 <b>가중치</b>를 줬습니다 — 예전엔 태그 8개가 전부 같은 무게라 무엇이 중요한지 모델이 몰랐어요."]},{"version":"v9.193.0","date":"2026-09-04","time":"","tag":"feat","items":["[스튜디오·클래식] 연속 자동 생성에 <b>「미리 넣기」</b> 모드가 생겼습니다 — <b>20·50·100장을 대기열에 한꺼번에 넣어 두면 앱을 꺼도 PC 가 끝까지 그립니다</b>. 그림을 만드는 건 브라우저가 아니라 PC 라서, 미리 넣어 두면 앱이 없어도 계속 나옵니다.","[스튜디오·클래식] 모드가 둘입니다 — <b>「따라가며」</b>(지금까지의 동작 · 앱을 켜 둬야 하고 언제든 즉시 멈춤)와 <b>「미리 넣기」</b>(앱을 꺼도 되지만 멈추기 어려움). <b>기본은 따라가며</b>라 예전과 똑같이 동작합니다.","[안전] 미리 넣기는 <b>확인 창을 반드시 거칩니다</b> — 몇 장인지, 대략 얼마나 걸리는지(최근 생성 시간으로 계산), 멈추는 방법, 디스크에 쌓인다는 것까지 알려 줍니다. 🎲 를 안 켰으면 <b>「N장이 시드만 다른 같은 그림이 됩니다」</b>라고 미리 경고합니다.","[안전] <b>넣는 도중에 멈출 수 있습니다</b> — 생성 버튼이 「미리 넣는 중 12/50」으로 바뀌고, 누르면 더 넣지 않습니다. 이미 넣은 것은 그대로 나온다고 함께 알려 줍니다.","[안전] 대기열에 남은 것이 있으면 창 아래에 <b>「대기열 전체 취소」</b>가 항상 보입니다 — 미리 넣기를 되돌리는 유일한 방법이라 숨기지 않았습니다."]},{"version":"v9.192.0","date":"2026-09-04","time":"","tag":"fix","items":["[전체] <b>실수로 뒤로가기를 눌러 앱이 꺼지던 것</b>을 확실히 막았습니다 — 이제 하단에 <b>전용 안내 막대</b>가 뜨고, <b>그 막대가 보이는 동안에만</b> 한 번 더 눌러 나갈 수 있습니다. 막대의 파란 선이 줄어드는 것이 남은 시간입니다.","[전체] 예전엔 일반 알림으로 안내해서 <b>생성 알림에 묻히기 쉬웠고</b>, 안내가 <b>1.8초 / 나갈 수 있는 시간 2.2초</b> 로 어긋나 <b>안내가 사라졌는데도 나가지는 0.4초</b> 가 있었습니다. 이제 둘이 정확히 같습니다(2.6초).","[전체] <b>크게 보기·창이 열려 있을 때는 예전 그대로</b> 뒤로가기 한 번에 바로 닫힙니다 — 안내는 <b>정말 앱을 나가는 순간에만</b> 뜹니다.","[전체] 안내 막대는 <b>하단 바 위에</b> 뜨고 아래 버튼을 가로막지 않습니다."]},{"version":"v9.191.0","date":"2026-09-04","time":"","tag":"feat","items":["[스튜디오·클래식] <b>연속 자동 생성</b>이 생겼습니다 — <b>생성 버튼을 꾹 누르면</b>(0.5초, PC는 우클릭) 창이 뜨고, 켜면 <b>버튼을 안 눌러도 그림이 계속 나옵니다</b>. 한 장이 끝나는 즉시 다음 장을 대기열에 넣어 PC가 쉬지 않습니다.","[스튜디오·클래식] <b>🎲 와 짝입니다</b> — 추천에서 의상·배경 🎲 를 켜 두면 <b>매번 다른 옷·배경</b>으로 계속 뽑힙니다. 🎲 를 안 켰으면 창에서 노란색으로 알려 줍니다(안 켜면 같은 프롬프트로 시드만 바뀝니다).","[스튜디오·클래식] <b>대기열을 몇 장 채워 둘지</b>(1·2·3장)와 <b>몇 장까지 뽑을지</b>(무제한·20·50·100)를 고를 수 있습니다. 원격으로 쓰면 2~3장이 촘촘하지만 <b>멈춤 반응이 그만큼 느려집니다</b>.","[스튜디오·클래식] 켜면 <b>모든 생성 버튼이 「연속 생성 중…」으로 바뀝니다</b> — 어디서든 누르면 멈춥니다. <b>멈춰도 대기열에 남은 것은 마저 나옵니다</b>.","[안전] <b>새로고침하거나 앱을 껐다 켜면 반드시 꺼집니다</b> — 모르는 사이에 계속 뽑히는 일이 없습니다. 연결이 끊겨 <b>3번 연달아 실패하면 스스로 멈추고</b>, Anima·이미지 변환으로 옮겨도 꺼집니다.","[안전] <b>화면을 켜 둬야 계속 돌아갑니다</b> — 폰이 잠기면 브라우저가 멈춰 세웁니다(웹 제약). 그림은 PC 의 ComfyUI 폴더에 계속 쌓이니 오래 켜 두면 용량을 확인하세요."]},{"version":"v9.190.0","date":"2026-09-04","time":"","tag":"fix","items":["[스튜디오·클래식] <b>이미지가 1장뿐일 때 크게 보면 자리가 밀리던 것</b>을 고쳤습니다 — 첫 장을 뽑고 크게 본 채로 다음 장을 기다리는 게 제일 흔한 쓰임인데, 하필 거기서 <b>1/1 → 2/2</b> 로 밀려 새 그림을 다시 넘겨야 했어요. 이제 <b>2장 이상일 때와 똑같이</b> 그 자리에 갈아끼워집니다.","[추천] <b>🎲 로 새로 뽑힌 것이 화면에 안 보이던 것</b>을 고쳤습니다 — 추천 창을 열어 둔 채 생성하면 프롬프트는 바뀌는데 <b>켜진 칸이 하나도 안 보였어요</b>. 보여 주던 후보 12개 밖에서 뽑히면 그 칸이 아예 없었기 때문입니다. 이제 새로 뽑힌 것이 <b>맨 위에 켜진 채로</b> 나타납니다.","[추천] <b>축을 비웠는데 생성하면 다시 채워지던 것</b>을 고쳤습니다 — 이제 <b>「비우기」를 누르면 그 칸의 🎲 도 함께 꺼집니다</b>. 다시 굴리고 싶으면 🎲 를 다시 켜세요."]},{"version":"v9.189.0","date":"2026-09-03","time":"","tag":"feat","items":["[스튜디오·클래식] <b>결과를 크게 본 채로 생성해도 보던 자리가 안 밀립니다</b> — 제일 최신(맨 앞) 이미지를 보고 있으면 <b>그 자리에 새 이미지가 갈아끼워집니다</b>. 예전엔 <b>1/5 → 2/6</b> 으로 밀려 새로 뽑은 그림을 보려면 다시 넘겨야 했어요. <b>Anima 편집</b>과 같은 방식입니다.","[스튜디오·클래식] <b>옛 이미지를 열어 놨으면 그 그림을 계속 봅니다</b> — 자리 번호만 밀립니다. 옆으로 넘겨 놓은 동안에도 그대로고, <b>맨 앞으로 돌아오면</b> 다시 갈아끼워집니다.","[스튜디오·클래식] <b>완성된 이미지가 크게 보기에 바로 안 들어오던 것</b>도 고쳤습니다 — 생성 단계 미리보기를 받은 경우 최종 이미지가 갤러리에만 들어가고 크게 보기는 갱신되지 않았어요."]},{"version":"v9.188.0","date":"2026-09-03","time":"","tag":"feat","items":["[스튜디오·클래식] <b>생성할 때마다 의상·배경이 저절로 바뀝니다</b> — 「추천」 패널의 각 칸 머리에 <b>🎲</b> 버튼이 생겼습니다. 켜 두면 <b>생성을 누를 때마다 그 칸이 새로 뽑힙니다</b>.","[스튜디오·클래식] <b>칸마다 따로 켭니다</b> — 의상·배경만 켜 두면 인물·화풍은 고정된 채 그 둘만 매번 달라집니다.","[스튜디오·클래식] 기존 <b>🔄(다른 제안)</b> 은 그대로입니다 — 그건 <b>보이는 후보만</b> 새로 뽑고, <b>🎲</b> 는 <b>담긴 것 자체</b>를 갈아끼웁니다.","[스튜디오·클래식] 무엇이 뽑혔는지 생성할 때 알려 줍니다. 「빠르게 생성」은 <b>누를 때 한 번</b> 뽑아 그 장들이 함께 씁니다.","[스튜디오·클래식] 노출 칸은 부위별로 고르는 곳이라 🎲 가 없고, <b>이미지 변환·인페인팅에서는 굴리지 않습니다</b>(원본을 분석해 채운 태그가 어긋나지 않게)."]},{"version":"v9.187.0","date":"2026-09-03","time":"","tag":"feat","items":["[Anima] <b>폰에서 결과를 크게 볼 수 있습니다</b> — 「③ 결과 · 비교」 제목 줄 오른쪽 끝의 <b>작은 칸 버튼</b>을 누르면 원본 프레임이 접히고 결과가 칸을 통째로 씁니다. 390px 화면 실측으로 <b>158 → 328px (2.1배)</b>.","[Anima] 버튼 모양이 지금 상태를 그대로 보여 줍니다 — <b>두 칸</b>이면 원본과 나란히, <b>한 칸</b>이면 결과만. 고른 상태는 기억되고 백업·복구에도 함께 담깁니다.","[Anima] 원본은 사라지지 않습니다 — <b>결과를 크게 보고 좌우로 밀면</b> 맨 왼쪽에 그대로 있고, 「① 이미지 넣기」의 미리보기를 눌러도 크게 볼 수 있어요.","[Anima] 좌우 <b>2단</b>일 때는 원본이 이미 왼쪽 칸에 있으므로 이 버튼이 나오지 않습니다."]},{"version":"v9.186.0","date":"2026-08-26","time":"","tag":"fix","items":["[Anima] <b>갤러리 썸네일 크기 슬라이더가 안 먹던 것</b>을 고쳤습니다 — 끌어도 칸 크기가 그대로였어요. 갤러리를 <b>격자로 그리도록 바꾼 뒤</b>로 슬라이더가 <b>더 이상 쓰지 않는 값</b>을 건드리고 있었습니다. 이제 끄는 즉시 칸이 커지고 작아집니다."]},{"version":"v9.185.0","date":"2026-08-26","time":"","tag":"fix","items":["[Anima] <b>피부색이 잘 안 붙던 이유 하나를 찾았습니다</b> — 투명 배경을 <b>흰색</b>으로 채우면 거의 다 붙는데, <b>회색·검정</b>이면 자주 실패합니다(직접 뽑아서 확인). 기본은 원래 흰색인데, <b>한 번 바꾸면 그 설정이 계속 저장돼서</b> 모르는 채로 계속 실패할 수 있었어요.","[Anima] 이제 <b>투명 배경 색을 고르는 자리에 바로 알려 줍니다</b> — 흰색이 아니면 노란 글씨로 경고가 뜹니다. 피부색이 안 붙으면 여기부터 확인해 보세요."]},{"version":"v9.184.0","date":"2026-08-26","time":"","tag":"feat","items":["[Anima] <b>화면을 좌우 2단으로 나눌지 직접 고를 수 있습니다</b> — 상단 <b>메뉴 → 화면 → 「화면 나누기」</b>. 누를 때마다 <b>자동 → 항상 2단 → 항상 1단</b> 으로 바뀌고, 지금 무엇인지 메뉴에 그대로 보입니다.","[Anima] 태블릿처럼 넓은 화면에서 <b>2단이 싫은데 풀 수가 없던 문제</b>가 해결됩니다. 반대로 폰에서도 <b>「항상 2단」</b> 으로 쓸 수 있어요.","[Anima] 기본은 <b>자동</b>이라 지금까지와 똑같이 동작합니다. 고른 설정은 기억되고 백업·복구에도 함께 담깁니다."]},{"version":"v9.183.0","date":"2026-08-26","time":"","tag":"fix","items":["[Anima] <b>짧은 시간에 여러 장을 공유하면 한 장이 씹히던 것</b>을 고쳤습니다 — 공유받은 이미지를 <b>항상 같은 자리에 덮어쓰고</b> 있어서, 앞 장이 뜨는 사이 뒷 장이 덮으면 한 장이 통째로 사라졌어요. 이제 <b>공유마다 자기 자리</b>를 쓰고, 앱이 뜰 때 밀린 것을 <b>전부 오래된 순서대로</b> 처리합니다.","[Anima] <b>두 번째부터 안 뽑히던 것</b>도 고쳤습니다 — 대기열이 차 있으면 자동 생성을 건너뛰게 돼 있었는데, 연속으로 공유하면 두 번째부터 전부 여기서 걸렸어요. 이제 <b>줄을 세워 차례로 뽑습니다</b>.","[Anima] 여러 장이 들어오면 <b>「공유받은 이미지 3장을 차례로 뽑습니다」</b> 처럼 알려 줍니다."]},{"version":"v9.182.0","date":"2026-08-26","time":"","tag":"feat","items":["[Anima] <b>크게 보기에서 오른쪽으로 계속 넘길 수 있습니다</b> — 예전엔 그 원본으로 뽑은 것만 들어 있어서, 1장이면 <b>2/2</b> 에서 더 못 넘어갔어요. 이제 그 원본 묶음이 끝나면 <b>최근에 뽑은 결과들이 원본과 상관없이 이어집니다</b>.","[Anima] <b>앞쪽 차례는 그대로입니다</b> — 맨 왼쪽이 원본이고, 그다음이 그 원본으로 뽑은 것들입니다. 원본보다 더 왼쪽으로는 넘어가지 않아요.","[Anima] 이어진 구간은 캡션에 <b>「다른 원본」</b>이라고 표시해서 어디서부터 남의 것인지 보입니다. 같은 그림이 두 번 나오지 않게 걸러냅니다."]},{"version":"v9.181.0","date":"2026-08-26","time":"","tag":"fix","items":["[Anima] <b>「전체 비우기」에 확인 창을 넣었습니다</b> — 한 번 잘못 누르면 <b>확인도 없이 결과가 전부 사라졌어요</b>. 이제 몇 장을 지우는지 보여 주고 되돌릴 수 없다고 알려 줍니다. <b>ComfyUI 가 PC 에 저장해 둔 원래 그림 파일은 지워지지 않습니다</b> — 앱이 들고 있던 목록만 사라집니다.","[Anima] <b>공유하고 돌아왔을 때 새 결과가 보던 자리에 안 들어오던 것</b>을 고쳤습니다 — 결과를 크게 본 상태(원본과 나란히 볼 때)에서는 결과가 목록의 <b>두 번째 자리</b>라, 앱이 “제일 최신을 보는 중”이 아니라고 잘못 판단했어요. 이제 자리가 아니라 <b>그림 자체</b>로 판단해서, 새로 나온 결과가 <b>보고 있던 그 자리에 그대로</b> 들어옵니다."]},{"version":"v9.180.0","date":"2026-08-26","time":"","tag":"fix","items":["[전체] <b>뒤로가기를 한 번 눌렀는데 앱이 그대로 꺼지던 것</b>을 고쳤습니다 — 이제 <b>「한 번 더 누르면 앱이 닫혀요」</b> 안내가 뜨고, 2초 안에 한 번 더 눌러야 나갑니다. 크게 보기나 창이 열려 있을 때는 <b>예전처럼 그것만 닫힙니다</b>.","[Anima] <b>화면을 반반으로 나눠 쓸 때 공유하면 크게 본 창이 그냥 꺼지던 것</b>을 고쳤습니다 — 멀티윈도우에서는 프롬프트 랩이 계속 보이는 상태라 <b>‘앱을 벗어남’ 신호가 안 와서</b> 보던 자리를 적어 두지 못했어요. 이제 크게 보기를 열거나 넘길 때마다 <b>그때그때 적어 둡니다</b>.","[Anima] 그래서 <b>오른쪽에 프롬프트 랩(크게 보기) · 왼쪽에 갤러리</b>를 띄워 놓고 공유하는 방식이 그대로 됩니다 — 보던 결과가 크게 본 채로 돌아오고, 이어서 나온 새 결과가 그 자리에 뜹니다."]},{"version":"v9.179.0","date":"2026-08-26","time":"","tag":"fix","items":["[Anima] <b>넓은 화면에서 원본이 두 번 보이던 것</b>을 고쳤습니다 — 왼쪽에 원본이 크게 있는데 오른쪽 「결과·비교」에도 작게 또 떠서, 그 중복이 <b>결과 칸을 반으로 갈랐어요</b>. 이제 오른쪽은 결과가 통째로 씁니다 — <b>186 → 390px (2.1배)</b>.","[Anima] 구조를 <b>왼쪽 = 기준 · 오른쪽 = 나온 것</b>으로 나눴습니다. <b>🔒 시드 고정</b> 그림도 왼쪽 칸으로 내려가고요. 그래서 <b>잠그든 안 잠그든 결과 크기가 늘 같습니다</b> — 시드를 잠글 때 화면이 튀지 않아요.","[Anima] <b>폰(한 줄 화면)은 예전 그대로입니다.</b> 거기서는 결과를 볼 때 원본이 옆에 있어야 위로 올라가지 않고 바로 비교되니까요. 폴드를 접었다 펴면 <b>앱을 다시 열지 않아도</b> 자리가 알아서 옮겨집니다.","[Anima] <b>「🔌 ComfyUI 연결」 카드가 맨 위 자리를 차지하던 것</b>을 없앴습니다 — 주소는 한 번 넣으면 건드릴 일이 거의 없는데 늘 위에 있었어요. 이제 <b>주소가 저장돼 있으면 「고급 설정」 안으로 들어갑니다</b>. 맨 위는 바로 <b>「이미지 넣기」</b>부터 시작해요.","[Anima] 주소를 아직 안 넣었으면(첫 설치) 예전처럼 맨 위에 그대로 뜹니다 — 넣을 곳을 못 찾는 일은 없습니다. 주소·[연결 확인]은 「고급 설정」을 펼치면 언제든 쓸 수 있어요."]},{"version":"v9.178.0","date":"2026-08-13","time":"","tag":"feat","items":["[Anima] <b>하단 바의 옵션 줄을 접을 수 있습니다</b> — 실행 줄의 <b>▾ 버튼</b>을 누르면 의상·표정·그룹 버튼 줄이 접히고 <b>실행 버튼만 남습니다</b>. 폴드 겉화면 가로 기준으로 바가 <b>190 → 70px</b>로 낮아져 그림 보는 자리가 그만큼 넓어집니다.","[Anima] <b>접어도 바로 뽑을 수 있습니다</b> — 실행 버튼과 손잡이, 위치 버튼은 그대로 남습니다. 다시 누르면 원래대로 펼쳐져요.","[Anima] <b>펼친 화면에서 왼쪽 칸과 겹치던 문제</b>에 쓰기 좋습니다 — 좌우 2단일 때는 옵션이 왼쪽에 다 있으니 아래는 접어 두면 화면을 훨씬 넓게 쓸 수 있어요.","[Anima] 바 위치(아래·왼쪽·오른쪽)와 <b>따로 기억됩니다</b> — 어느 위치에서든 접을 수 있고, 새로고침해도 남고, 백업·복구에도 함께 담깁니다."]},{"version":"v9.177.0","date":"2026-08-13","time":"","tag":"feat","items":["[Anima] <b>하단 바 위치를 직접 고를 수 있습니다</b> — 바에 있는 <b>⬓ 버튼</b>을 누르면 <b>아래 → 오른쪽 → 왼쪽 → 아래</b> 순으로 돕니다. 버튼 모양이 지금 위치를 그대로 보여 줘요(⬓ 아래 · ◨ 오른쪽 · ◧ 왼쪽).","[Anima] 옆으로 세우면 바가 <b>세로 공간을 전혀 안 먹습니다</b> — 폴드 겉화면을 가로로 들면 내용에 남는 세로가 <b>150px → 340px</b>이 됩니다. 펼친 화면에서 좌우 2단으로 볼 때도 아래 바가 겹치지 않아 훨씬 넓게 쓸 수 있어요.","[Anima] <b>화면 크기로 알아서 바꾸던 것을 없앴습니다.</b> 앞서 두 번이나 기기가 문턱에 안 걸려 안 바뀌는 일이 있었어요(폴드는 펼쳐도 884px입니다). 이제 <b>고르신 대로만</b> 하고, 화면이 좁아져도 임의로 되돌리지 않습니다.","[Anima] 고른 위치는 기억되고 <b>백업·복구에도 함께 담깁니다.</b> 기기를 옮겨도 그대로예요."]},{"version":"v9.176.0","date":"2026-08-12","time":"","tag":"fix","items":["[Anima] <b>이미지를 공유로 보낼 때마다 보던 화면이 사라지던 것</b>을 고쳤습니다 — 결과를 <b>크게 본 상태</b>에서 다른 앱의 이미지를 공유하면, 돌아왔을 때 그 창이 닫히고 목록 맨 위로 튕겼어요. 이제 <b>보던 그 결과가 크게 본 채로 그대로</b> 돌아옵니다.","[Anima] 게다가 <b>공유 뒤 자동으로 생성된 새 결과가 지금 보고 있는 그 자리에 바로 뜹니다</b> — 결과를 보려고 창을 닫고 목록에서 다시 찾아 들어갈 필요가 없어요. (제일 최신 결과를 보고 있었을 때만 이렇게 동작합니다. 뒤로 넘겨 옛 결과를 보고 있었으면 그 그림을 계속 보여 줍니다.)","[Anima] 크게 보기를 <b>닫고</b> 나갔다면 공유로 들어와도 창이 저절로 열리지 않습니다. 그냥 앱을 여는 경우에도 마찬가지예요 — 공유로 돌아왔을 때만 되살립니다.","[점검] 안드로이드 공유는 웹 표준상 <b>앱을 통째로 새로 여는 방식</b>이라 새로고침 자체는 없앨 수 없습니다(서비스워커가 문서를 하나 돌려줘야 해요). 그래서 <b>보이는 것을 되돌려</b> 티가 안 나게 하는 쪽으로 갔습니다."]},{"version":"v9.175.0","date":"2026-08-12","time":"","tag":"feat","items":["[Anima] <b>폰을 가로로 들면 하단 바가 옆으로 섭니다.</b> 폴드 겉화면을 가로로 들면 위아래 바가 <b>화면의 62%</b>를 먹어서 그림이 거의 안 보였어요(내용에 남는 세로가 150px 뿐이었습니다). 이제 바를 오른쪽에 세워서 <b>세로가 340px</b>로 늘었습니다.","[Anima] <b>레일을 왼쪽/오른쪽 중에 고를 수 있습니다</b> — 레일 아래쪽 <b>⇄</b> 버튼을 누르면 반대쪽으로 옮겨가고, 그대로 기억합니다. 기본은 오른손 엄지가 닿는 오른쪽입니다.","[Anima] 레일에서는 <b>실행과 그룹 버튼 6개가 스크롤 없이</b> 다 보입니다. 표정 칩 줄은 <b>「표정·포즈」를 누르면 뜨는 창</b>으로 들어갔고, 그 창은 레일에 눌리지 않게 <b>옆으로 넓게</b> 열립니다.","[Anima] 세로로 되돌리면 <b>예전 하단 바 그대로</b>입니다 — 가로일 때만 바뀝니다.","[점검] 판정을 <b>화면 폭이 아니라 높이</b>로 겁니다 — 문제는 넓은 게 아니라 <b>낮은 것</b>이라서요. 폭으로 걸면 지난번 폴드에서 겪은 것(문턱을 못 넘어 안 바뀜)을 그대로 반복하게 됩니다. 기기 폭은 계속 바뀌지만 화면이 낮다는 조건은 안 변합니다."]},{"version":"v9.174.0","date":"2026-08-12","time":"","tag":"fix","items":["[Anima] <b>폴더블(갤럭시 Z 폴드)에서 펼쳐도 화면이 안 바뀌던 문제</b>를 고쳤습니다 — 좌우 2단으로 넓게 쓰는 기준이 <b>1000px</b>이었는데 폴드는 <b>펼쳐도 884px</b>이라 그 문턱을 못 넘고 있었어요. 기준을 <b>820px</b>로 낮춰서, 이제 펼치면 <b>왼쪽 설정 · 오른쪽 결과</b>로 나뉩니다.","[Anima] <b>앱을 다시 열지 않아도</b> 펼치는 즉시 바뀌고, 접으면 원래대로 돌아옵니다. 접었다 폈다를 반복해도 안 깨집니다.","[Anima] 칸이 좁아지면서 <b>가슴 6단계가 두 줄로 밀리지 않는지</b> 폭 5종에서 실측했습니다 — 제일 좁은 820px에서도 왼쪽 칸이 385px라 <b>한 줄로 들어갑니다</b>.","[점검] 이걸 못 잡았던 이유도 고쳤습니다 — 화면 크기 검사가 <b>850~960px 구간을 통째로 건너뛰고</b> 있었는데(폴드 펼친 폭이 정확히 거기입니다), 이제 그 구간을 함께 봅니다. 그리고 예전 검사는 <b>폭마다 앱을 새로 열어서</b> 쟀는데, 폴드는 <b>열려 있는 화면의 폭이 바뀌는</b> 것이라 성격이 달라요. 실제로 접었다 폈다 하는 검사를 새로 넣었습니다."]},{"version":"v9.173.0","date":"2026-08-11","time":"","tag":"fix","items":["[Anima] <b>결과 사진 로딩을 대폭 손봤습니다.</b> 갤러리를 열면 사진 한 장마다 <b>PC에 두 번씩</b> 요청이 나가고 있었어요 — 화면에 거는 것 한 번, 캐시에 담는 것 한 번. 이제 <b>딱 한 번만</b> 받아서 그걸 화면에도 쓰고 캐시에도 넣습니다.","[Anima] <b>한 번 본 사진은 다시 안 받습니다.</b> 예전엔 캐시에 담아 놓고도 갤러리를 다시 열면 <b>또 네트워크에서</b> 받아 왔어요. 결과 120장으로 재 보니 두 번째 방문에 나가던 요청이 <b>120건 → 0건</b>이 됐습니다.","[Anima] <b>썸네일 주소는 PC가 요청받을 때마다 사진을 다시 굽습니다</b> — 그림 만드는 그 PC의 힘을 갈라 쓰는 거라, 갤러리를 훑는 동안 생성이 느려지고 있었어요. 이제 <b>한 번에 4장씩만</b> 천천히 받아 생성을 방해하지 않습니다.","[Anima] <b>사진이 뜨면서 목록이 밀리던 것</b>을 없앴습니다 — 칸 자리를 <b>먼저 잡아 두고</b> 사진을 나중에 넣습니다. 누르려던 사진이 딴 걸로 바뀌지 않아요. 한 번 뜬 사진은 크기를 기억해 다음부터 칸이 정확히 맞습니다.","[Anima] <b>화면 근처에 온 사진만</b> 받습니다 — 결과가 500장이어도 열자마자 통째로 받지 않아, 폰에서 원격으로 볼 때 회선이 막히지 않습니다.","[점검] 회사 방화벽 등으로 <b>캐시를 못 쓰는 환경에서도 사진은 그대로 보이도록</b> 예전 방식으로 되돌아가게 해 두었고, 이 상황까지 상시 검사에 넣었습니다."]},{"version":"v9.172.0","date":"2026-08-06","time":"","tag":"fix","items":["[전체] <b>앱 내려받는 크기를 10% 줄였습니다</b> (637 → 575KB) — 업데이트 내역이 372개나 쌓여 그것만 문서의 11%였어요. 앱에는 <b>최근 60개</b>만 싣고, 그 이전은 내역 창의 <b>[예전 내역 더 보기]</b>를 눌렀을 때 받아옵니다. <b>기록은 하나도 안 지웠습니다.</b>","[Anima] 앱을 열 때 하단 바 표정 줄 폭을 재느라 <b>화면 그리기를 한 번 더 하게 만들던 것</b>을 없앴습니다 — 이제 그림이 나온 뒤에 재고, 같은 줄이면 다시 재지 않습니다.","[점검] 부팅 시간을 <b>4배 느린 폰 기준으로 실측</b>했습니다 — 첫 글자 0.4초 / 화면 준비 1.7초. 내역과 클래식 코드를 통째로 들어내 봐도 <b>준비 시간은 그대로였습니다</b>(브라우저가 문서를 읽는 시간이라 앱 코드로는 못 줄입니다). 그래서 시간이 아니라 <b>크기</b>를 줄이는 쪽으로 갔습니다."]},{"version":"v9.171.0","date":"2026-08-06","time":"","tag":"fix","items":["[전체] <b>인터넷이 느리거나 끊겼을 때 상단바 버튼이 쪼그라들어 못 누르던 문제</b>를 고쳤습니다 — 아이콘 그림이 인터넷에서 따로 오는데, 그게 안 오면 버튼이 <b>22×18</b>까지 줄어들었어요. 이제 아이콘이 없어도 <b>누를 자리가 남습니다</b>.","[전체] <b>손가락으로 쓰는 기기에서 버튼이 커집니다</b> — 상단 테마·메뉴 버튼 <b>40×40</b>, 도움말 ? 버튼은 <b>겉모습은 그대로 두고 누르는 범위만</b> 넓혔습니다. PC 화면은 지금 그대로입니다.","[Anima] 옵션 칩이 폰에서 <b>27 → 37px</b>로 높아져 누르기 편해졌습니다. <b>가로 폭은 안 건드려서</b> 가슴 6단계는 여전히 한 줄에 들어갑니다.","[점검] 폭 9종 × 화면 5종(폰 320px ~ PC 1920px)을 전수 측정했습니다 — <b>가로로 삐져나오는 곳은 한 군데도 없었습니다.</b> 이 측정을 상시 검사로 넣어 두었습니다."]},{"version":"v9.170.0","date":"2026-08-06","time":"","tag":"fix","items":["[클래식·스튜디오] <b>LoRA 가 가끔 안 먹던 문제</b>를 잡았습니다 — <b>「내가 쓴 순서 유지(메모장 모드)」를 켜 두면</b> 트리거 워드가 프롬프트 뒤쪽에 남아, 앞 75토큰 밖으로 밀려 LoRA 가 약하게 걸렸어요. 이제 <b>보낼 때만</b> 트리거를 앞으로 올립니다 — <b>화면에 쓰신 글은 그대로</b>입니다.","[클래식·스튜디오] 트리거가 <b>이미 앞쪽에 있으면 아무것도 안 합니다</b> — 그래서 평소(순서 유지 꺼짐)에는 보내는 프롬프트가 <b>글자 하나까지 예전과 똑같습니다</b>. 나오는 그림이 달라지지 않아요.","[점검] \"최적화 뒤로 원래 그림이 안 나온다\"를 확인했습니다 — 커스텀 워크플로우 + Pony + LoRA 조건으로 <b>최적화 직전 버전과 전송 내용을 글자 단위로 비교</b>했고 <b>완전히 동일</b>했습니다. 커스텀 워크플로우의 LoRA 노드도 손대지 않습니다. 이 비교를 상시 검사로 넣어 두었습니다."]},{"version":"v9.169.0","date":"2026-08-06","time":"","tag":"fix","items":["[백업] <b>기기를 옮기면 사라지던 설정 16가지</b>를 백업에 담았습니다 — <b>성인 팩 스위치</b>(없으면 새 기기에서 성인 조합이 안 보였어요), 고정 프리픽스, 추천 설정, 얼굴 프롬프트, 이미지 변환·인페인팅의 탭과 내용, 크게 보기 채우기 방식 등입니다.","[전체] <b>저장된 설정이 조금이라도 망가져 있으면 그 뒤 업데이트가 통째로 건너뛰어지던 문제</b>를 고쳤습니다 — 오류도 안 뜨고 조용히 넘어가서, 새 이름·새 문구가 영영 안 들어오는 상태가 될 수 있었어요. 이제 한 군데가 어긋나도 나머지는 정상 적용됩니다.","[전체] <b>저장 데이터가 깨졌을 때 옵션이 하나도 안 뜨던 문제</b>도 고쳤습니다 — 이제 그런 경우 기본 옵션 전체를 다시 깔아 줍니다.","[점검] v9.163~v9.168 여덟 버전을 전수 조사했습니다 — 검사 24종 + 사용자 시나리오 10종 전부 통과. 망가진 저장분 12가지로 부팅해 보기, 상단 메뉴 13개를 Anima에서 실제로 눌러 보기, 백업 왕복 검사를 새로 만들었습니다."]},{"version":"v9.168.1","date":"2026-08-06","time":"","tag":"fix","items":["[전체] <b>폰 다크 모드에서 메뉴·모달 배경이 비쳐 보이던 문제</b>를 고쳤습니다 — 창 뒤가 그대로 보였어요. 어제 다크 모드를 고치면서 제가 만든 문제였습니다(라이트는 멀쩡했고 다크에서만 났습니다). 이제 다시 불투명합니다."]},{"version":"v9.168.0","date":"2026-08-06","time":"","tag":"fix","items":["[Anima · 피부색] <b>후타를 켜면 몸은 그대로인데 자지만 흑갈이 되던 문제</b>를 고쳤습니다. 원인은 피부색 문구가 <b>부위를 안 부르고 「온몸」이라고만</b> 해서였어요 — 원본에 없는 자지는 「새로 그리는 자리」라, 갈 곳 없는 색 지시가 통째로 거기로 몰렸습니다.","[Anima · 피부색] 이제 <b>얼굴·목·어깨·가슴·배·팔·손·허벅지·다리를 하나하나 부릅니다</b> — 창백·태닝·갈색·흑갈 <b>4종 전부</b> 다시 썼습니다. ✏️로 직접 고치신 문구는 그대로 둡니다.","[Anima · 후타] <b>자지 색을 안 고르면 「몸과 같은 톤」이라고 자동으로 적어 보냅니다</b> — 색이 헤맬 자리를 없애려고요. 자지 색을 직접 고르셨으면 그 선택이 우선입니다(전처럼 하얀 자지도 그대로 됩니다)."]},{"version":"v9.167.0","date":"2026-08-06","time":"","tag":"fix","items":["[Anima · 피부색] <b>여러 장 뽑으면 흑갈이 몇 장만 먹던 들쭉날쭉함</b>에 손을 댔습니다 — 피부색 문구가 유두·유륜·털 <b>뒤에</b> 붙고 있었어요. 몸 전체를 바꾸는 말이 부위 묘사 뒤에 깔리니 원본 피부에 밀렸습니다. 이제 <b>피부색을 맨 앞에</b> 붙입니다(수영복 자국도 바로 뒤로).","[Anima · 실측] 「전부 돌리기」의 <b>참조 강도 실측</b> 도구를 <b>피부색·음모·겨털에서도</b> 쓸 수 있게 했습니다. 예전엔 문신·임신을 켰을 때만 메뉴에 나왔어요. <b>켠 옵션 그대로 참조 1.0→0.25 를 같은 시드로 6장</b> 뽑아 주니, 어느 강도부터 확실히 먹는지 눈으로 고를 수 있습니다.","[Anima · 실측] 그 축 이름을 <b>「참조 강도 (안 먹을 때 실측)」</b>로 바꿨습니다 — 문신 전용이 아니라서요."]},{"version":"v9.166.0","date":"2026-08-06","time":"","tag":"fix","items":["[PC 종료] <b>도우미를 켜 놨는데도 「구버전 도우미」라고 뜨던 오진</b>을 고쳤습니다 — 예전엔 아무 서버나 응답만 하면 도우미로 쳤어요. 그래서 <b>ComfyUI 주소를 넣어 두면 도우미가 없는데도 「연결됨」</b>으로 보였습니다. 이제 진짜 도우미인지 확인하고 말합니다.","[PC 종료] <b>주소가 틀리면 대신 찾아 줍니다</b> — [연결 확인]을 누르면 같은 PC의 다른 포트(8443·8189)도 두드려 보고, 찾으면 주소를 자동으로 고쳐 줘요.","[PC 종료] 안 될 때 <b>왜 안 되는지</b> 알려줍니다 — 「무엇이 응답했는지」, 「파일만 받고 실행은 안 하셨는지」, 「https 앱에서 http 주소라 브라우저가 막았는지」를 그 자리에서 짚어 줍니다.","[PC 종료] 폰에서 쓸 때 <b>기본 주소가 틀렸던 것</b>도 고쳤습니다 — Tailscale 로 접속 중이면 이제 <b>:8443</b> 을 기본으로 잡습니다(전에는 절대 안 닿는 :8189).","[PC 종료] 창에 <b>주소 예시</b>를 적어 뒀습니다 — PC에서 직접 / 같은 와이파이 폰 / 밖에서 Tailscale, 세 경우가 각각 다릅니다."]},{"version":"v9.165.2","date":"2026-08-06","time":"","tag":"fix","items":["[전체] <b>라이트 모드에 한 번 들어가면 다크로 못 돌아오던 문제</b>를 고쳤습니다 — 해 아이콘을 눌러도 아이콘만 바뀌고 화면은 그대로 밝았어요. 이제 제대로 오갑니다.","[전체] 테마를 바꾸면 <b>「다크 모드」 / 「라이트 모드」 알림</b>이 뜹니다 — 눌렸는지 바로 알 수 있게.","[전체] 라이트 모드로 쓰던 분이 앱을 열 때 <b>다크가 한 번 번쩍이던 것</b>도 없앴습니다."]},{"version":"v9.165.1","date":"2026-08-06","time":"","tag":"fix","items":["[Anima · 옵션] 덩어리 머리글과 하단 바 버튼에서 <b>이모지 아이콘을 뺐습니다</b> — 글자만 남겨 더 깔끔하게. 이름과 묶음은 그대로예요."]},{"version":"v9.165.0","date":"2026-08-06","time":"","tag":"feat","items":["[Anima · 옵션] <b>옵션 화면을 6덩어리로 정리했습니다</b> — 22줄이 한 줄씩 세로로 늘어서 있던 걸 <b>몸 · 가슴 · 털 · 후타 · 표정·포즈 · 문신·임신</b> 으로 묶고, 각 덩어리를 접었다 폈다 할 수 있게 했어요. 접어 둔 상태는 기기에 기억됩니다.","[Anima · 옵션] 맨 위에 <b>「지금 켜진 것」 요약 줄</b>이 생겼습니다 — 덩어리를 다 접어 놔도 무엇을 골랐는지 한눈에 보이고, <b>[옵션 전부 끄기]</b>로 한 번에 초기화할 수 있어요(실수 방지로 두 번 눌러야 실행됩니다. 노출은 안 꺼집니다).","[Anima · 옵션] 라벨을 칩 <b>왼쪽이 아니라 위</b>로 올렸습니다 — 라벨 칸이 먹던 폭이 칩으로 돌아와서, <b>가슴 6단계·유두 색 5개가 딱 하나 때문에 두 줄로 밀리던 것이 한 줄에</b> 들어갑니다.","[Anima · 하단 바] 하단 바 버튼도 <b>패널과 똑같은 6덩어리·같은 이름·같은 순서</b>가 됐습니다. 전엔 「노출 세부」 안에 피부색과 털이 뒤섞여 있었고 <b>후타는 버튼 자체가 없어</b> 아이콘을 눌러야만 상세가 나왔어요. 하단 바 높이는 그대로입니다.","[Anima · 이름] 칩 이름을 통일했습니다 — 라벨에 이미 있는 말은 칩에서 빼고(<b>콘돔 착용→콘돔 · 장식 · 팔/어깨→팔·어깨</b>), 정도는 <b>없음 → 살짝 → 보통 → 진하게</b>로 맞추고, 후타 크기는 <b>소추 → 노멀 → 거근 → 초거근</b> 작은 순으로 놓았습니다. <b>뽑히는 그림은 하나도 안 바뀝니다</b>(문구는 그대로, 이름만 바꿨어요). ✏️로 직접 고치신 이름은 그대로 둡니다."]},{"version":"v9.164.0","date":"2026-08-05","time":"","tag":"feat","items":["[Anima · 털 색] <b>음모와 겨털 색이 함께 바뀝니다</b> — 예전엔 음모만 바뀌어서 겨털만 따로 노는 색이 됐어요. 이름도 <b>'털 색 (음모·겨털)'</b>로 바꿨습니다.","[Anima · 후타] <b>귀두 핑크를 더 연하게</b> 했습니다 — 쨍한 분홍이 아니라 <b>기둥보다 확실히 밝은 은은한 살구빛</b>으로. 검은 몸에 밝은 부분만 도드라지는 그 느낌을 노렸습니다."]},{"version":"v9.163.0","date":"2026-08-05","time":"","tag":"fix","items":["[Anima · 피부색] <b>흑갈 등 피부색이 잘 안 먹히던 문제</b>에 처방을 붙였습니다 — 문신·음모와 같은 원인(참조 강도)이었어요. 몸 전체를 바꾸는 축이라 참조 1.0에선 원본 피부가 제일 세게 이겼습니다.","[Anima · 피부색] 이제 피부색을 켜면 <b>참조 강도를 자동으로 낮춰 보냅니다</b> — 창백·태닝 0.7 / 갈색 0.65 / 흑갈 0.6. 안 고르면 지금까지와 완전히 같습니다.","[Anima · 피부색] 참조를 낮추면 <b>원본과의 닮음이 약간 옅어질 수 있습니다</b> — 얼굴이 너무 달라지면 고급 설정에서 참조 강도를 직접 올려 절충하세요(직접 정한 값이 우선입니다)."]},{"version":"v9.162.0","date":"2026-08-05","time":"","tag":"fix","items":["[Anima · 직접 자르기] <b>폰을 돌리거나 창 크기가 바뀌어도 선택 영역이 어긋나지 않습니다</b> — 예전엔 회전하면 보이는 것과 다른 영역이 잘릴 수 있었어요.","[Anima · 자동 크롭] <b>'한 번 더'가 도는 동안 새 사진을 넣으면</b>, 끝난 뒤 그 새 사진을 옛 크롭본으로 덮어쓰지 않습니다 — '원본이 바뀌어 적용하지 않았어요'라고 알려드려요.","[Anima] 참조 강도 자동 하향 알림 문구를 고쳤습니다 — 음모·겨털만 켰는데 <b>'문신·임신이…'라고 잘못 말하던 것</b>을 '선택한 옵션이…'로.","[Anima] 오늘 나간 기능 전체를 재검증했습니다 — 검사 96건(신규 67 + 저장소 19종 + 사용자 시나리오 10종) 전부 통과."]},{"version":"v9.161.0","date":"2026-08-05","time":"","tag":"feat","items":["[Anima · 후타] 자지 색에 <b>하양(창백)</b>이 생겼습니다 — 이제 <b>검은 피부 + 하얀 자지</b> 조합이 됩니다. 예전 '살색'은 몸과 같은 색이라 검은 피부에선 자지도 검게 나왔어요.","[Anima · 후타] <b>귀두 색을 고를 수 있습니다</b> — 후타 상세에 '귀두' 줄이 생겼고 <b>진하게(기존) / 핑크(신규)</b> 중 하나를 고릅니다. 귀두를 포피로 가려 두면 색 문구는 자동으로 빠져요(모순 방지).","[Anima · 음모] <b>음모 색을 고를 수 있습니다</b> — 노출 세부에 '음모 색' 줄이 생겼고 <b>머리색(기본) / 검정</b> 중 선택. 아무것도 안 고르면 지금처럼 머리색을 따라갑니다. 겨털은 안 바뀝니다.","[Anima] 예: <b>흑갈 피부 + 하양 자지 + 귀두 핑크</b>를 한 번에 켤 수 있고, 실제 전송 프롬프트에 세 가지가 전부 들어가는 것까지 확인했습니다."]}]</script>
 </body>
 </html>

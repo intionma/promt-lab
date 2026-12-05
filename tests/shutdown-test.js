@@ -12,14 +12,14 @@ const app = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': 'text/html' }); fs.createReadStream(p).pipe(r);
 });
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': '*' };
-//  v3 도우미 흉내 — 허용 Origin 만 그 주소로 돌려주고, 토큰은 머리글로만 (v9.213.0)
+//  v3 도우미 흉내 — 허용 Origin 만 그 주소로 돌려주고, 토큰은 머리글 X-Shutdown-Token 으로만 (v9.213.0)
 const TOK = 'Tok123Tok123Tok123Tok123Tok123ab';
-const v3cors = (q) => ({ 'Access-Control-Allow-Origin': q.headers.origin || '', 'Vary': 'Origin', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, X-Token, Content-Type' });
+const v3cors = (q) => ({ 'Access-Control-Allow-Origin': q.headers.origin || '', 'Vary': 'Origin', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'X-Shutdown-Token, Content-Type' });
 const helperFor = (ver) => http.createServer((q, r) => {
   const p = q.url.split('?')[0], H = v3cors(q);
   if (q.method === 'OPTIONS') { r.writeHead(204, H); return r.end(); }
   if (q.method === 'GET' && p === '/ping') { r.writeHead(200, H); return r.end('promptlab-shutdown ' + ver); }
-  if (q.method === 'POST' && p === '/check') { const ok = (q.headers.authorization || '') === 'Bearer ' + TOK; r.writeHead(ok ? 200 : 401, H); return r.end(ok ? 'ok' : 'bad token'); }
+  if (q.method === 'POST' && p === '/check') { const ok = (q.headers['x-shutdown-token'] || '') === TOK; r.writeHead(ok ? 200 : 401, H); return r.end(ok ? 'ok' : 'bad token'); }
   r.writeHead(404, H); r.end('not found');
 });
 const helper = helperFor('v3');
@@ -80,12 +80,12 @@ const listen = (s) => new Promise(r => s.listen(0, () => r(s.address().port)));
   ck('무엇이 응답했는지 본문을 보여준다', /ComfyUI/.test(r.txt), r.txt);
 
   // ④ 주소가 틀렸을 때 같은 호스트의 다른 포트를 대신 찾아 준다
-  //    (후보는 8443·8189 고정이라 임의 포트로는 못 찾는다 → '찾기를 시도했는지'만 본다)
+  //    (후보는 /shutdown·8443·8189 고정이라 임의 포트로는 못 찾는다 → '찾기를 시도했는지'만 본다)
   const cand = await p.evaluate(() => ({
     tunnel: _shutdownCandidates('https://uver48-pc.tailda88a6.ts.net'),
     local: _shutdownCandidates('http://192.168.0.5:9999'),
   }));
-  ck('★ 터널 주소의 후보는 :8443 이 먼저다', cand.tunnel[0] === 'https://uver48-pc.tailda88a6.ts.net:8443', JSON.stringify(cand.tunnel));
+  ck('★ 터널 주소의 후보는 같은 주소의 /shutdown 이 먼저다(그다음 예전 :8443)', cand.tunnel[0] === 'https://uver48-pc.tailda88a6.ts.net/shutdown' && cand.tunnel[1] === 'https://uver48-pc.tailda88a6.ts.net:8443', JSON.stringify(cand.tunnel));
   ck('사설망 주소의 후보는 :8189', cand.local.join(',') === 'http://192.168.0.5:8189', JSON.stringify(cand.local));
 
   // ④-2 실제로 대신 찾아 주는지 — 도우미를 8189 에 띄우고 '엉뚱한 포트'를 넣어 본다
@@ -110,7 +110,7 @@ const listen = (s) => new Promise(r => s.listen(0, () => r(s.address().port)));
     console.log('SKIP - 자동 찾기 (8189 포트가 이미 사용 중)');
   }
 
-  // ⑤ 기본 주소 추정 — 터널이면 8443, 로컬이면 8189
+  // ⑤ 기본 주소 추정 — 터널이면 같은 주소의 /shutdown, 로컬이면 8189
   const def = await p.evaluate(() => {
     const set = (u) => localStorage.setItem('comfy_settings_v1', JSON.stringify({ url: u }));
     set('https://uver48-pc.tailda88a6.ts.net'); const a = _comfyShutdownDefault();
@@ -118,7 +118,7 @@ const listen = (s) => new Promise(r => s.listen(0, () => r(s.address().port)));
     set('http://192.168.0.5:8188'); const c = _comfyShutdownDefault();
     return { tunnel: a, local: b2, lan: c };
   });
-  ck('★ 터널 ComfyUI 주소면 기본값이 :8443', def.tunnel === 'https://uver48-pc.tailda88a6.ts.net:8443', JSON.stringify(def));
+  ck('★ 터널 ComfyUI 주소면 기본값이 같은 주소의 /shutdown', def.tunnel === 'https://uver48-pc.tailda88a6.ts.net/shutdown', JSON.stringify(def));
   ck('로컬이면 :8189', def.local === 'http://127.0.0.1:8189', JSON.stringify(def));
   ck('사설망이면 :8189', def.lan === 'http://192.168.0.5:8189', JSON.stringify(def));
 
@@ -136,7 +136,7 @@ const listen = (s) => new Promise(r => s.listen(0, () => r(s.address().port)));
   // ⑦ 도우미 스크립트에는 /ping 서명이 들어 있어야 한다(진단이 이걸 본다)
   const sc = await p.evaluate(() => _shutdownScriptText());
   ck('★ 받는 스크립트가 /ping 에 서명을 돌려준다', /promptlab-shutdown v3/.test(sc) && /"\/ping"/.test(sc), sc.slice(0, 80));
-  ck('토큰이 스크립트에 박혀 나간다', sc.indexOf('TOKEN = "' + TOK + '"') >= 0, (sc.match(/TOKEN = .*/) || [''])[0]);
+  ck('★ 토큰은 스크립트에 들어가지 않는다(PC 의 token.txt 에서 만들고 읽는다)', sc.indexOf(TOK) < 0 && !/^TOKEN\s*=\s*["']/m.test(sc) && /token\.txt/.test(sc) && /X-Shutdown-Token/.test(sc), (sc.match(/^TOKEN.*$/m) || ['(없음)'])[0]);
 
   ck('콘솔 오류 없음', errs.length === 0, errs.slice(0, 3).join(' | '));
 
