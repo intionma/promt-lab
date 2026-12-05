@@ -34,7 +34,8 @@ const SETTINGS = {
   context_states_inpaint_v1: JSON.stringify({ 1: { layers: ['y'] } }),
   anima_secs_v1: JSON.stringify({ bust: false, futa: true }),
   editor_keeporder_v1: '1',
-  shutdown_settings_v1: JSON.stringify({ url: 'https://pc.ts.net:8443', token: 'tok' }),
+  //  v9.213.0 보안: 토큰은 설정에 두지 않는다(백업에서 빠진다) — 주소만 왕복한다. 토큰 제외는 secure-test 가 본다
+  shutdown_settings_v1: JSON.stringify({ url: 'https://pc.ts.net:8443' }),
   comfy_lora_presets_v1: JSON.stringify([{ name: 'lora', trigger: 't' }]),
   adult_optin_v1: '1',
 };
