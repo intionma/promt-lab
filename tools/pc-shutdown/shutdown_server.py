@@ -324,10 +324,34 @@ class H(http.server.BaseHTTPRequestHandler):
         pass
 
 
+class _Server(http.server.ThreadingHTTPServer):
+    # ⚠ Windows 의 SO_REUSEADDR 은 '이미 누가 듣고 있는 포트'도 또 열게 해 준다 → --pair 가 켜진 도우미를 못 알아보고
+    #   도우미가 둘이 됐다(실사용에서 발견). Windows 에서는 끄고, 남이 같은 포트를 가로채지 못하게 독점(SO_EXCLUSIVEADDRUSE)으로 연다.
+    allow_reuse_address = not IS_WIN
+    daemon_threads = True
+
+    def server_bind(self):
+        if IS_WIN and hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            try: self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            except OSError: pass
+        super().server_bind()
+
+
+def _port_in_use():
+    """이미 누가 그 포트에서 듣고 있나 (켜져 있는 도우미 등)"""
+    try:
+        with socket.create_connection(("127.0.0.1", PORT), timeout=1):
+            return True
+    except OSError:
+        return False
+
+
 def make_server():
     """포트가 비어 있으면 서버를 만든다. 이미 다른 도우미가 쓰고 있으면 None."""
+    if _port_in_use():
+        return None
     try:
-        return http.server.ThreadingHTTPServer((HOST, PORT), H)
+        return _Server((HOST, PORT), H)
     except OSError:
         return None
 

@@ -27,7 +27,7 @@
   ⚠ **JSON이라 작은따옴표·주석·후행 쉼표를 쓸 수 없다.** 새 항목은 배열 **맨 앞**에 넣고,
   직전 항목의 `"time"` 은 `""` 로 바꾼다. 본문에 `</script>` 가 들어가면 `<\/script>` 로 escape.
 - 버전 툴팁: `.app-version-tooltip` (좌상단 "프롬프트 랩" 브랜드)
-- 현재 최신 버전: **v9.213.0**
+- 현재 최신 버전: **v9.213.1**
 
 ## 🔒 보안 — ComfyUI·종료 도우미는 127.0.0.1 + Tailscale serve 만 (v9.213.0 — 사용자 PC 해킹 사고)
 사용자 PC 가 **공유기 없이 공인 IP 직결**인데 ComfyUI 를 값 없는 listen 옵션(0.0.0.0)으로, 종료 도우미 v2 를
@@ -59,6 +59,7 @@
   **이름 주소는 판정 안 함**). 입력칸 아래 `.pl-net-pub[data-for]` + 연결 성공 시 토스트 1회.
 - ⚠ **크롬 153+ 는 공개 사이트 → 내 기기·사설망 요청에 「로컬 네트워크 기기 접근」 허락을 묻는다.** 검사에서 https 원본으로 localhost 를
   부르려면 `ctx.grantPermissions(['local-network-access'], { origin })` 가 필요하다(안 주면 `Failed to fetch` — 코드 탓이 아니다).
+- ⚠ **Windows 는 `SO_REUSEADDR` 로 이미 듣고 있는 포트를 또 연다**(파이썬 `HTTPServer` 기본값). 그래서 `--pair` 가 켜진 도우미를 못 알아보고 **도우미가 둘**이 됐다(v9.213.1, 실사용 발견 — 리눅스 검사로는 재현 안 됨). → `_Server` 가 Windows 에서 reuse 를 끄고 `SO_EXCLUSIVEADDRUSE` 로 열며, `make_server()` 는 열기 전에 `127.0.0.1:PORT` 에 붙어 보고 누가 있으면 안 연다.
 검사: `secure-test`(진짜 python 으로 도우미를 띄우고 token.txt 첫 생성 · 인자 없으면 코드 없음·410 · `--pair`(숨은 도우미가 있을 때·없을 때) · 한 번만·만료·Origin · `--reset-token` 즉시 반영 · serve argv · 기록에 토큰·코드 없음 · https 역프록시 = tailscale serve 흉내(`/shutdown` → 도우미, 나머지 → ComfyUI ·
 앞부분 떼기/붙이기 둘 다) 너머로 앱에서 연결 확인·종료·예약·취소 ·
 ComfyUI 는 server.py 의 CORS 미들웨어를 그대로 흉내 낸 서버로 연결 + **Anima 실제 생성 경로** · 다른 사이트 차단 · 바깥 주소로 안 닿음 ·

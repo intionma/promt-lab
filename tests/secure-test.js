@@ -160,6 +160,9 @@ const dry = (h) => (h.out.match(/\[DRYRUN\][^\n]*/g) || []);
   ck('★ 허용 주소는 프롬프트 랩 주소뿐(* 아님)', /^ALLOWED_ORIGINS = \["https:\/\/intionma\.github\.io"\]/m.test(sc.text), (sc.text.match(/^ALLOWED_ORIGINS.*$/m) || [''])[0]);
   ck('★ 스크립트에 Allow-Origin * · change-me · ?token 읽기가 없다', !/Allow-Origin['"],\s*['"]\*/.test(sc.text) && !/change-me/.test(sc.text) && !/q\.get\(['"]token/.test(sc.text), '');
   ck('★ 토큰은 X-Shutdown-Token · 비교는 hmac.compare_digest', /X-Shutdown-Token/.test(sc.text) && /hmac\.compare_digest/.test(sc.text), '');
+  //  v9.213.1: Windows 는 SO_REUSEADDR 로 이미 쓰는 포트를 또 열 수 있어 --pair 가 두 번째 도우미가 됐다(실사용 발견)
+  ck('★ Windows 에서 같은 포트를 두 번 못 연다(reuse 끔 + SO_EXCLUSIVEADDRUSE + 열기 전 포트 확인)',
+     /allow_reuse_address = not IS_WIN/.test(sc.text) && /SO_EXCLUSIVEADDRUSE/.test(sc.text) && /if _port_in_use\(\):\s*\n\s*return None/.test(sc.text), '');
   ck('★ 스크립트에 사람을 기다리는 input( 이 없다(무인 실행)', !/\binput\(/.test(code0), (code0.match(/.*\binput\(.*/) || [''])[0]);
   ck('★ tailscale serve 는 정확히 「serve --bg --set-path /shutdown http://localhost:<PORT>」 하나만', /\[exe or "tailscale", "serve", "--bg", "--set-path", "\/shutdown", "http:\/\/localhost:%d" % PORT\]/.test(sc.text) && (code0.match(/"serve"/g) || []).length === 1, (sc.text.match(/.*"serve".*/) || [''])[0]);
   ck('★ 스크립트 코드에 serve reset · off · funnel 이 없다', !/"reset"|"off"|"funnel"|serve reset|serve off|funnel\s*(on|reset)/.test(code0), '');
