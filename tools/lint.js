@@ -207,6 +207,8 @@ else {
     'comfy_img2img_src_v1': 'image data', 'mg_previews_v1': 'image data', 'pl_compare_v1': 'image data (비교 도구 항목 — 768px JPEG 들)',
     'comfy_jobs_meta_v1': 'transient', 'shutdown_deadline_v1': 'transient', 'mobile_panel_idx': 'transient',
     'comfy_mock_mode': 'test only', 'context_states_v0': 'legacy',
+    // v9.213.0 보안: PC 종료 도우미 토큰은 백업·HTML 저장에 넣지 않는다(파일이 남에게 건너가면 PC 를 끌 수 있다)
+    'shutdown_token_v1': 'secret (security — never exported)',
     // CLAUDE.md: share-resume state is intentionally not backed up (TTL 15 min)
     'anima_lb_resume_v1': 'transient (CLAUDE.md v9.176.0)',
     // dedicated fields: promptDB / favorites / userPresets / tagDefaultWeights

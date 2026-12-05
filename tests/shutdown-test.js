@@ -12,13 +12,18 @@ const app = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': 'text/html' }); fs.createReadStream(p).pipe(r);
 });
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': '*' };
-// 진짜 종료 도우미 v2 흉내
-const helper = http.createServer((q, r) => {
-  const p = q.url.split('?')[0];
-  if (q.method === 'OPTIONS') { r.writeHead(204, CORS); return r.end(); }
-  if (q.method === 'GET' && p === '/ping') { r.writeHead(200, CORS); return r.end('promptlab-shutdown v2'); }
-  r.writeHead(404, CORS); r.end('not found');
+//  v3 도우미 흉내 — 허용 Origin 만 그 주소로 돌려주고, 토큰은 머리글로만 (v9.213.0)
+const TOK = 'Tok123Tok123Tok123Tok123Tok123ab';
+const v3cors = (q) => ({ 'Access-Control-Allow-Origin': q.headers.origin || '', 'Vary': 'Origin', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, X-Token, Content-Type' });
+const helperFor = (ver) => http.createServer((q, r) => {
+  const p = q.url.split('?')[0], H = v3cors(q);
+  if (q.method === 'OPTIONS') { r.writeHead(204, H); return r.end(); }
+  if (q.method === 'GET' && p === '/ping') { r.writeHead(200, H); return r.end('promptlab-shutdown ' + ver); }
+  if (q.method === 'POST' && p === '/check') { const ok = (q.headers.authorization || '') === 'Bearer ' + TOK; r.writeHead(ok ? 200 : 401, H); return r.end(ok ? 'ok' : 'bad token'); }
+  r.writeHead(404, H); r.end('not found');
 });
+const helper = helperFor('v3');
+const helperOld = helperFor('v2');
 // ComfyUI 흉내 — /ping 은 404, OPTIONS 에는 200. 예전 코드가 이걸 '구버전 도우미'로 오진했다.
 let comfyHits = 0;
 const comfy = http.createServer((q, r) => {
@@ -37,18 +42,18 @@ const ck = (n, c, d) => { console.log((c ? 'PASS' : 'FAIL') + ' - ' + n + (c ? '
 const listen = (s) => new Promise(r => s.listen(0, () => r(s.address().port)));
 
 (async () => {
-  const [appP, helperP, comfyP, strangerP] = await Promise.all([listen(app), listen(helper), listen(comfy), listen(stranger)]);
+  const [appP, helperP, comfyP, strangerP, oldP] = await Promise.all([listen(app), listen(helper), listen(comfy), listen(stranger), listen(helperOld)]);
   const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
   await ctx.addInitScript(() => { try { localStorage.setItem('pl_layout', 'classic'); } catch (e) {} });
   await p.goto('http://127.0.0.1:' + appP + '/index.html', { waitUntil: 'load' });
   await p.waitForTimeout(2500);
-  await p.evaluate(() => { window.showToast = () => {}; openShutdownModal(); });
+  await p.evaluate((t) => { window.showToast = () => {}; window.__tok = t; openShutdownModal(); }, TOK);
 
   const check = async (url) => p.evaluate(async (u) => {
     document.getElementById('shutdown-url').value = u;
-    document.getElementById('shutdown-token').value = 'tok123';
+    document.getElementById('shutdown-token').value = window.__tok;
     await shutdownCheckConnection();
     await new Promise(r => setTimeout(r, 300));
     return { txt: document.getElementById('shutdown-status').textContent,
@@ -57,7 +62,9 @@ const listen = (s) => new Promise(r => s.listen(0, () => r(s.address().port)));
 
   // ① 진짜 도우미
   let r = await check('http://127.0.0.1:' + helperP);
-  ck('진짜 도우미는 확인된다', /연결됨 — 종료 도우미 확인/.test(r.txt), r.txt);
+  ck('진짜 도우미는 확인된다 (v3 · 토큰까지)', /연결됨 — 종료 도우미 v3 · 토큰 맞음/.test(r.txt), r.txt);
+  r = await check('http://127.0.0.1:' + oldP);
+  ck('★ 예전 v2 도우미면 바꾸라고 알린다(보안이 약한 판)', /예전\(v2\)/.test(r.txt) && !/연결됨/.test(r.txt), r.txt);
 
   // ② ★ 회귀: ComfyUI 주소 → 예전엔 "구버전 도우미"라고 떴다
   comfyHits = 0;
@@ -86,7 +93,8 @@ const listen = (s) => new Promise(r => s.listen(0, () => r(s.address().port)));
   const helper8189 = http.createServer((q, r) => {
     const pp = q.url.split('?')[0];
     if (q.method === 'OPTIONS') { r.writeHead(204, CORS); return r.end(); }
-    if (q.method === 'GET' && pp === '/ping') { r.writeHead(200, CORS); return r.end('promptlab-shutdown v2'); }
+    if (q.method === 'GET' && pp === '/ping') { r.writeHead(200, v3cors(q)); return r.end('promptlab-shutdown v3'); }
+    if (q.method === 'OPTIONS' || pp === '/check') { r.writeHead(q.method === 'OPTIONS' ? 204 : 200, v3cors(q)); return r.end('ok'); }
     r.writeHead(404, CORS); r.end('nf');
   });
   const bound8189 = await new Promise(res => {
@@ -127,13 +135,13 @@ const listen = (s) => new Promise(r => s.listen(0, () => r(s.address().port)));
 
   // ⑦ 도우미 스크립트에는 /ping 서명이 들어 있어야 한다(진단이 이걸 본다)
   const sc = await p.evaluate(() => _shutdownScriptText());
-  ck('★ 받는 스크립트가 /ping 에 서명을 돌려준다', /promptlab-shutdown v2/.test(sc) && /'\/ping'/.test(sc), sc.slice(0, 80));
-  ck('토큰이 스크립트에 박혀 나간다', /TOKEN = "tok123"/.test(sc), (sc.match(/TOKEN = .*/) || [''])[0]);
+  ck('★ 받는 스크립트가 /ping 에 서명을 돌려준다', /promptlab-shutdown v3/.test(sc) && /"\/ping"/.test(sc), sc.slice(0, 80));
+  ck('토큰이 스크립트에 박혀 나간다', sc.indexOf('TOKEN = "' + TOK + '"') >= 0, (sc.match(/TOKEN = .*/) || [''])[0]);
 
   ck('콘솔 오류 없음', errs.length === 0, errs.slice(0, 3).join(' | '));
 
   await ctx.close(); await b.close();
-  [app, helper, comfy, stranger].forEach(s => s.close());
+  [app, helper, comfy, stranger, helperOld].forEach(s => s.close());
   console.log(f ? `\n${f} FAILED` : '\nALL PASS');
   process.exit(f ? 1 : 0);
 })();

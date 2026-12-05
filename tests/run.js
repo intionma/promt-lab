@@ -49,7 +49,7 @@ const GROUPS = {
   gen:     ['autogen', 'recroll', 'sendpos'],                          // 생성 · 연속 자동 생성 · 🎲                   // 결과 목록 · 크게 보기 · 공유
   prompt:  ['nl', 'animanl', 'ink', 'inkmax', 'outfit', 'looks', 'pose', 'posonly', 'family', 'combo2', 'color', 'recroll', 'fball', 'anima212'],
   editor:  ['editor', 'keeporder', 'lorapin', 'sendpos'],               // 클래식 에디터 · LoRA
-  io:      ['backup', 'robust', 'changelog', 'shutdown'],               // 백업 · 복구 · 내역 · PC 종료
+  io:      ['backup', 'robust', 'changelog', 'shutdown', 'secure'],     // 백업 · 복구 · 내역 · PC 종료 · 보안판(v9.213.0)
 };
 
 const argv = process.argv.slice(2);
@@ -75,7 +75,7 @@ if (names.length) {
 if (!picked.length) { console.log('돌릴 검사가 없습니다. --list 로 무리를 보세요.'); process.exit(1); }
 
 const env = Object.assign({}, process.env, {
-  NODE_PATH: '/opt/node22/lib/node_modules:/opt/node22/lib/node_modules/playwright/node_modules',
+  NODE_PATH: '/opt/node22/lib/node_modules:/opt/node22/lib/node_modules/playwright/node_modules:/opt/node-tools/node_modules',
 });
 
 //  8899 서버는 한 번만 띄운다(여러 검사가 공유한다)
