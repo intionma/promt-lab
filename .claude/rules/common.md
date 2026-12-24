@@ -59,6 +59,7 @@ paths:
 - `sw.js` 재확인은 `cache:'no-cache'`(ETag → 304). `'no-store'` 는 열 때마다 651KB 를 새로 받았다.
 - `navigator.storage.persist()` 를 부팅 때 요청한다(결과 목록이 저장 공간 압박 때 몰래 지워지지 않게).
 - 「HTML 저장(현재 설정)」은 **PC 종료 토큰을 비우고** 담는다. JSON 백업은 그대로(내 기기 옮기기용).
+  > 지금은(2026-12-24 확인): v9.213.0 부터 **JSON 백업에서도 토큰을 뺀다**(security.md). 앞 문장은 옛 규칙이다.
 - 키보드 초점 표시: `@media (hover:hover) and (pointer:fine) { :focus-visible … }` — 터치·마우스 클릭엔 안 뜬다.
 - 라이트 테마 Anima 색 칩 글자: `[data-theme="light"] #anima-root .anima-chip.g-*` 로 `color-mix(hue 55%, #000)`.
 검사: `audit204-test`(고치기 전 코드로 돌리면 13줄 FAIL 후 죽는다). 포트는 `listen(0)`.
@@ -80,6 +81,7 @@ paths:
 부팅 때 `{_plGuard:1}` 항목을 하나 쌓아 그 한 번을 대신 먹고 안내만 띄운다.
 - 브라우저는 스크립트로 창을 못 닫는다 → **'두 번째'는 문지기를 다시 세우지 않는 것으로 통과**시킨다.
   2.2초 뒤에 다시 세운다(바로 세우면 영영 못 나간다).
+  > 지금은(2026-12-24 확인): v9.192.0 부터 시간은 `_PL_EXIT_MS` 하나로 정한다.
 - ⚠ 문지기는 `popstate` 처리의 **맨 끝**(`!_modalBackStack.length`)에서만 작동한다.
   라이트박스(`window._lbActive`)·모달이 열려 있으면 그 앞에서 이미 `return` 하므로 안 끼어든다.
   **이게 제일 중요하다** — 가로채면 "뒤로가기로 창이 안 닫힌다"는 더 나쁜 문제가 된다.
