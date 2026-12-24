@@ -1,1 +1,3 @@
-.claude/
+# .claude/ 는 개인 설정이라 안 올린다. 규칙 문서(.claude/rules/)만 올린다.
+.claude/*
+!.claude/rules/

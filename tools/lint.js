@@ -18,6 +18,11 @@ const lineOf = (s, idx) => s.slice(0, idx).split('\n').length;
 const html = rd('index.html');
 const sw = rd('sw.js');
 const claude = fs.existsSync(path.join(ROOT, 'CLAUDE.md')) ? rd('CLAUDE.md') : '';
+//  규칙 본문은 .claude/rules/*.md 로 나눠 두었다 — 검사 이름은 뿌리와 규칙 문서를 함께 본다
+const RULES = path.join(ROOT, '.claude', 'rules');
+const ruleFiles = fs.existsSync(RULES) ? fs.readdirSync(RULES).filter(f => f.endsWith('.md')).sort() : [];
+const ruleText = Object.fromEntries(ruleFiles.map(f => [f, fs.readFileSync(path.join(RULES, f), 'utf8')]));
+const rules = [claude, ...Object.values(ruleText)].join('\n');
 
 // ─── 1. version sync (title · tooltip · changelog[0] · CLAUDE.md) ─────────────
 const clRe = /<script type="application\/json" id="pl-changelog-data">([\s\S]*?)<\/script>/;
@@ -264,9 +269,28 @@ ok('sw.share-qs', /shared=[\[(]?0?1?/.test(html) && /shared=\[01\]|shared=1/.tes
 {
   const tdir = path.join(ROOT, 'tests');
   const tests = fs.readdirSync(tdir).filter(f => /-test\.js$/.test(f));
-  const named = [...new Set([...claude.matchAll(/`([a-z0-9]+)-test`/g)].map(m => m[1]))];
+  const named = [...new Set([...rules.matchAll(/`([a-z0-9]+)-test`/g)].map(m => m[1]))];
   const ghost = named.filter(n => !tests.includes(n + '-test.js'));
-  ok('tests.claude', !ghost.length, `every \`xxx-test\` named in CLAUDE.md exists (${named.length} named)`, ghost.join(', '));
+  ok('tests.claude', !ghost.length, `every \`xxx-test\` named in CLAUDE.md + .claude/rules exists (${named.length} named)`, ghost.join(', '));
+  const unlinked = ruleFiles.filter(f => !claude.includes(`.claude/rules/${f}`));
+  const deadLink = [...new Set([...claude.matchAll(/\.claude\/rules\/([\w-]+\.md)/g)].map(m => m[1]))].filter(f => !ruleFiles.includes(f));
+  ok('rules.linked', !unlinked.length && !deadLink.length, `CLAUDE.md table and .claude/rules files match (${ruleFiles.length})`, [...unlinked, ...deadLink].join(', '));
+  //  paths 가 없으면 매 세션 다 읽히고, index.html 에 걸리면 앱을 열 때마다 한꺼번에 읽힌다 — 둘 다 나눈 뜻이 없어진다
+  const badPaths = [];
+  const files = []; const list = (d) => fs.readdirSync(path.join(ROOT, d), { withFileTypes: true }).forEach(e => { if (e.name === '.git' || e.name === 'node_modules') return; const p = path.posix.join(d, e.name); if (e.isDirectory()) list(p); else files.push(p.normalize('NFC')); });
+  list('.');
+  const globRe = (g) => new RegExp('^' + g.normalize('NFC').split(/(\*\*|\*)/).map(x => x === '**' ? '.*' : x === '*' ? '[^/]*' : x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('') + '$');
+  for (const f of ruleFiles) {
+    const fm = /^---\npaths:\n((?: {2}- ".+"\n)+)---\n/.exec(ruleText[f]);
+    if (!fm) { badPaths.push(`${f}: no paths`); continue; }
+    for (const [, g] of fm[1].matchAll(/- "(.+)"/g)) {
+      const hit = files.filter(p => globRe(g).test(p));
+      if (!hit.length) badPaths.push(`${f}: ${g} matches nothing`);
+      if (hit.includes('index.html')) badPaths.push(`${f}: ${g} matches index.html`);
+    }
+  }
+  ok('rules.paths', !badPaths.length, 'every rule has paths, each matches a real file and none matches index.html', badPaths.join(' | '));
+  if (claude.length > 12000) out('WARN', 'rules.size', `CLAUDE.md is ${claude.length} chars — move details to .claude/rules/`);
   const runSrc = fs.readFileSync(path.join(tdir, 'run.js'), 'utf8');
   const grpNames = [...runSrc.matchAll(/\[\s*('[a-z0-9]+'(?:\s*,\s*'[a-z0-9]+')*)\s*\]/g)].flatMap(m => [...m[1].matchAll(/'([a-z0-9]+)'/g)].map(x => x[1]));
   const ghostG = [...new Set(grpNames)].filter(n => !tests.includes(n + '-test.js') && !tests.includes(n));
